@@ -22,6 +22,7 @@ import { birthdayPage, birthdayIndexPage, allBirthdays } from './site/birthday-p
 import { eclipseYear, eclipsePage } from './site/eclipse-pages.js';
 import { tarotPages } from './site/tarot-pages.js';
 import { merchPage } from './site/merch.js';
+import { blogPages, blogFeed } from './site/blog-pages.js';
 import { setBuildDate, featuredYear } from './site/seo.js';
 import { retainedYears, retainedMonths, archivePage } from './site/archive.js';
 
@@ -82,6 +83,8 @@ for (const y of eventYears) pages.push(mercuryPage(y, mercuryYear(y), sky.noon))
 { const ys = []; for (let y = Math.min(2026, curY); y <= curY + 1; y++) ys.push(y); for (const y of ys) pages.push(eclipsePage(y, eclipseYear(y), ys)); }
 // Ταρώ ημέρας και οι 22 κάρτες
 pages.push(...tarotPages(iso));
+// Blog
+pages.push(...blogPages());
 // Γεννημένοι μέρα προς μέρα (366 σελίδες)
 pages.push(birthdayIndexPage(), ...allBirthdays().map(([m, d]) => birthdayPage(m, d)));
 const months = retainedMonths(iso);
@@ -107,7 +110,7 @@ writeFileSync(join(OUT, 'assets/site.css'), CSS);
 writeFileSync(join(OUT, '.nojekyll'), '');
 // ads.txt για το AdSense (ca-pub-123 → pub-123)
 if (config.adsenseClient) writeFileSync(join(OUT, 'ads.txt'), `google.com, ${config.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
-if (config.siteUrl) for (const [f, xml] of Object.entries(feeds(sky))) { mkdirSync(dirname(join(OUT, f)), { recursive: true }); writeFileSync(join(OUT, f), xml); }
+if (config.siteUrl) for (const [f, xml] of Object.entries({ ...feeds(sky), 'rss/blog.xml': blogFeed() })) { mkdirSync(dirname(join(OUT, f)), { recursive: true }); writeFileSync(join(OUT, f), xml); }
 // Στατικά αρχεία (εικόνες οδηγών κ.λπ.)
 if (existsSync(join(ROOT, 'static'))) cpSync(join(ROOT, 'static'), OUT, { recursive: true });
 if (config.siteUrl) writeFileSync(join(OUT, 'CNAME'), new URL(config.siteUrl).host + '\n');

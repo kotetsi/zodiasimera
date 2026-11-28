@@ -317,6 +317,11 @@ footer.site { border-top: 1px solid var(--line); padding-block: 20px 36px; font-
 .night .eyebrow { color: var(--sun); }
 .night .lede { color: var(--muted); }
 .night a { color: var(--ink); }
+.prose { font-size: 1.04rem; }
+.prose ul, .prose ol { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 65ch; }
+.blog-list { gap: 16px; }
+.blog-card h2 { font-size: var(--step-2); }
+.blog-card h2 a { text-decoration: none; }
 `;
 
 // Από τον Οκτώβριο προβάλλεται η επόμενη χρονιά
@@ -480,7 +485,7 @@ gtag('js',new Date());gtag('config','${esc(config.gaId)}');</script><script asyn
   const nav = link(items[0]) + groups.map(([label, indices]) => {
     const active = indices.some(i => items[i][0] === path);
     return `<details class="nav-group"><summary${active ? ' class="is-current"' : ''}>${label}</summary><div class="nav-menu">${indices.map(i => link(items[i])).join('')}</div></details>`;
-  }).join('') + link(['eshop/index.html', 'E-shop']) + `<a class="nav-search" href="${root}anazitisi/index.html"${path === 'anazitisi/index.html' ? ' aria-current="page"' : ''}>Αναζήτηση</a>`;
+  }).join('') + link(['blog/index.html', 'Blog']) + link(['eshop/index.html', 'E-shop']) + `<a class="nav-search" href="${root}anazitisi/index.html"${path === 'anazitisi/index.html' ? ' aria-current="page"' : ''}>Αναζήτηση</a>`;
   const body = `<div class="wrap">
 <header class="site"><a class="brand" href="${root}index.html"><svg class="brand-sun" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>${esc(config.siteName)}</a><nav class="main" aria-label="Κύριο μενού">${nav}</nav></header>
 <main${searchable ? ' data-pagefind-body' : ''}>${content}</main>

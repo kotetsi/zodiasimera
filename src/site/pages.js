@@ -8,6 +8,7 @@ import { horoscopeFor, fmtTime, fmtDate, fmtIsoLong } from '../horoscope.js';
 import config from '../config.js';
 import { page, esc, glyph, adSlot, FEATURED_YEAR, newsletterBox, ogImage, articleLd, breadcrumbLd, crumbs, ORG_LD } from './layout.js';
 import { luckFor, luckHtml } from './luck.js';
+import { latestPostsHtml } from './blog-pages.js';
 import { signBirthdays, bdayPath } from './birthday-pages.js';
 import { fmtDeg, wheelSvg as drawWheel } from '../chart-svg.js';
 
@@ -174,6 +175,7 @@ ${adSlot()}
     [`zodia-${FEATURED_YEAR}`, `Ζώδια ${FEATURED_YEAR}`], ['evdomadiaia', 'Εβδομαδιαίες προβλέψεις'], ['miniaia', 'Μηνιαίες προβλέψεις'],
     ['panselinoi', 'Πανσέληνοι'], [`ekleipseis-${FEATURED_YEAR}`, `Εκλείψεις ${FEATURED_YEAR}`], ['genethlia', 'Γεννημένοι μέρα προς μέρα'], ['taro', 'Ταρώ ημέρας'], [`anadromos-ermis-${FEATURED_YEAR}`, `Ανάδρομος Ερμής ${FEATURED_YEAR}`], ['kinezika-zodia', 'Κινέζικο ωροσκόπιο'], ['arithmologia', 'Αριθμολογία'],
   ].map(([h, l]) => `<a class="chip" href="${h}/index.html">${l}</a>`).join('')}</div></section>
+${latestPostsHtml(root)}
 ${newsletterBox()}
 <section class="stack-lg">
   <h2>Επόμενες 30 ημέρες</h2>
