@@ -6,7 +6,7 @@ import * as C from '../content/compatibility-texts.js';
 import { ASC_SIGN } from '../content/natal-texts.js';
 import { horoscopeFor, fmtTime, fmtDate, fmtIsoLong } from '../horoscope.js';
 import config from '../config.js';
-import { page, esc, glyph, adSlot, FEATURED_YEAR, newsletterBox, ogImage, articleLd, breadcrumbLd, crumbs, ORG_LD } from './layout.js';
+import { page, esc, glyph, adSlot, FEATURED_YEAR, newsletterBox, ogImage, articleLd, breadcrumbLd, crumbs, ORG_LD, followBox } from './layout.js';
 import { luckFor, luckHtml } from './luck.js';
 import { latestPostsHtml } from './blog-pages.js';
 import { signBirthdays, bdayPath } from './birthday-pages.js';
@@ -176,6 +176,7 @@ ${adSlot()}
     ['panselinoi', 'Πανσέληνοι'], [`ekleipseis-${FEATURED_YEAR}`, `Εκλείψεις ${FEATURED_YEAR}`], ['genethlia', 'Γεννημένοι μέρα προς μέρα'], ['taro', 'Ταρώ ημέρας'], [`anadromos-ermis-${FEATURED_YEAR}`, `Ανάδρομος Ερμής ${FEATURED_YEAR}`], ['kinezika-zodia', 'Κινέζικο ωροσκόπιο'], ['arithmologia', 'Αριθμολογία'],
   ].map(([h, l]) => `<a class="chip" href="${h}/index.html">${l}</a>`).join('')}</div></section>
 ${latestPostsHtml(root)}
+${followBox()}
 ${newsletterBox()}
 <section class="stack-lg">
   <h2>Επόμενες 30 ημέρες</h2>
@@ -237,6 +238,7 @@ ${day(tomorrow, 'Αύριο', skyTomorrow.iso)}
   <div class="chips">${signBirthdays(i).map(([m, d, label]) => `<a class="chip" href="${root}${bdayPath(m, d)}">${label}</a>`).join('')}</div>
 </section>
 ${products.length ? `<section class="stack"><h2>Για ${s.acc}</h2><ul class="plain">${products.map((p) => `<li><a href="${esc(p.url)}" rel="sponsored noopener" target="_blank">${esc(p.title)}</a>${p.note ? ` · <span class="muted">${esc(p.note)}</span>` : ''}</li>`).join('')}</ul></section>` : ''}
+${followBox()}
 ${newsletterBox(s.slug)}
 <section class="stack">
   <h2>Συμβατότητα ${s.gen}</h2>

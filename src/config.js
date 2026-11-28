@@ -27,5 +27,13 @@ export default {
   merchProducts: {},
   // MailerLite: το URL της φόρμας εγγραφής (π.χ. 'https://assets.mailerlite.com/jsonp/123/forms/456/subscribe'). Κενό = δεν εμφανίζεται.
   newsletterAction: '',
+  // Κανάλια και σελίδες του site. Ό,τι μένει κενό δεν εμφανίζεται. Το telegram ορίζει και πού αναρτά το scripts/messengers.mjs.
+  social: {
+    facebook: 'https://www.facebook.com/profile.php?id=61596025154831',
+    instagram: 'https://www.instagram.com/zodia_simera/',
+    youtube: '',
+    telegram: '', // π.χ. 'https://t.me/zodiasimera_gr'
+    viber: '',    // ο σύνδεσμος πρόσκλησης του καναλιού, π.χ. 'https://invite.viber.com/?g2=…'
+  },
 };
 
