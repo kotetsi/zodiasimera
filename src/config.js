@@ -32,8 +32,8 @@ export default {
     facebook: 'https://www.facebook.com/profile.php?id=61596025154831',
     instagram: 'https://www.instagram.com/zodia_simera/',
     youtube: '',
-    telegram: '', // π.χ. 'https://t.me/zodiasimera_gr'
-    viber: '',    // ο σύνδεσμος πρόσκλησης του καναλιού, π.χ. 'https://invite.viber.com/?g2=…'
+    telegram: 'https://t.me/zodiasimera',
+    viber: 'https://invite.viber.com/?g2=AQARGnRLxgFIIVeJKESKT%2FGTfFxmWbrcWkWbxPt7P6o9h8QqxgN90q2TfyGY1KQ%2F',
   },
 };
 
