@@ -15,8 +15,8 @@ node scripts/year-video.mjs 2027 long <φάκελος>           # οριζόν�
 
 | Σειρά | Βίντεο | Ανέβηκε | YouTube |
 |---|---|---|---|
-| 0 | Μεγάλο: Ζώδια 2027 (όλα τα ζώδια) | | |
-| 1 | krios | | |
+| 0 | Μεγάλο: Ζώδια 2027 (όλα τα ζώδια) | 2026-11-29 (μόνο YouTube) | https://youtu.be/FWYlVVj9kUk |
+| 1 | krios | 2026-11-29 (YouTube, Instagram· Facebook απέτυχε) | https://youtube.com/shorts/plDhvJdJWY4 |
 | 2 | tavros | | |
 | 3 | didymoi | | |
 | 4 | karkinos | | |
