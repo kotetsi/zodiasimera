@@ -114,6 +114,14 @@ if (config.siteUrl) for (const [f, xml] of Object.entries({ ...feeds(sky), 'rss/
 // Στατικά αρχεία (εικόνες οδηγών κ.λπ.)
 if (existsSync(join(ROOT, 'static'))) cpSync(join(ROOT, 'static'), OUT, { recursive: true });
 if (config.siteUrl) writeFileSync(join(OUT, 'CNAME'), new URL(config.siteUrl).host + '\n');
+// Σελίδα 404: απόλυτα links και χωρίς canonical/og:url, γιατί σερβίρεται σε όποια διεύθυνση δεν υπάρχει
+{
+  const html = fullDocument(P.notFoundPage())
+    .replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>/g, '')
+    .replace(/(href|src)=(\\?)"(?![a-z]+:|\/|#)/gi, '$1=$2"/') // και τα links μέσα σε JSON (href=\"…\")
+    .replace(/(href|src)=(\\?)"\/\.\/(\\?)"/g, '$1=$2"/$3"');
+  writeFileSync(join(OUT, '404.html'), html);
+}
 
 // Αρχική χωρίς πλαίσιο εγγράφου, για προεπισκόπηση ως artifact
 const home = pages[0];

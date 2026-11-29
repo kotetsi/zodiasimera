@@ -44,7 +44,9 @@ for (const iso of dates) {
     if (title.includes('…')) truncatedTitles++;
     const rendered = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
     assert.equal([...rendered.matchAll(/<h1\b/g)].length, 1, `H1: ${path}`);
-    assert(html.includes(`<link rel="canonical" href="https://zodiasimera.com/${path.replace(/index\.html$/, '')}">`), `Canonical: ${path}`);
+    // Η 404.html σερβίρεται σε όποια διεύθυνση δεν υπάρχει: χωρίς canonical, με noindex
+    if (path === '404.html') assert(!html.includes('rel="canonical"') && html.includes('content="noindex'), '404.html: canonical/noindex');
+    else assert(html.includes(`<link rel="canonical" href="https://zodiasimera.com/${path.replace(/index\.html$/, '')}">`), `Canonical: ${path}`);
     for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
       if (m[1].includes('application/ld+json')) {
         const ld = JSON.parse(m[2]);
@@ -63,7 +65,7 @@ for (const iso of dates) {
       }
     }
     const css = html.match(/<link rel="stylesheet" href="([^"]*assets\/site\.css)">/)?.[1];
-    assert(css && existsSync(new URL(css, new URL(path, dist))), `Missing stylesheet ${path}`);
+    assert(css && existsSync(new URL(css.replace(/^\//, ''), css.startsWith('/') ? dist : new URL(path, dist))), `Missing stylesheet ${path}`);
   }
   const sitemap = readFileSync(new URL('sitemap.xml', dist), 'utf8');
   const locations = [...sitemap.matchAll(/<loc>https:\/\/zodiasimera\.com\/([^<]*)<\/loc>/g)].map(m => `${m[1]}index.html`);
