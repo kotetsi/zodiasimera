@@ -1,4 +1,7 @@
-// Καθημερινό YouTube Short «Ζώδια σήμερα» (1080×1920, ~55″, με μουσική).
+// Καθημερινό YouTube Short «Ζώδια σήμερα» (1080×1920, ~75″, με μουσική).
+// Δομή: ερώτηση-άγκιστρο από το 1ο δευτερόλεπτο («ποιο ζώδιο είναι σήμερα το πιο τυχερό;») με τα 12 σύμβολα,
+// ένα καρέ ανά ζώδιο με την τύχη της ημέρας, αποκάλυψη του πιο τυχερού στο τέλος και κάλεσμα για σχόλια.
+// Το τελευταίο καρέ μοιάζει με το πρώτο, ώστε η επανάληψη του Short να «δένει».
 // Χρήση: node scripts/short-video.mjs [ΕΕΕΕ-ΜΜ-ΗΗ] [έξοδος.mp4]
 // Χρειάζεται: google-chrome + Playwright (global npm, π.χ. από @playwright/mcp), ffmpeg, python3 με numpy.
 // Γράφει δίπλα στο mp4 και ένα .json με τίτλο, περιγραφή και tags για το ανέβασμα.
@@ -10,6 +13,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { skyForDay, horoscopeFor, todayInAthens, fmtTime, fmtIsoLong } from '../src/horoscope.js';
 import { SIGNS } from '../src/content/signs.js';
+import { luckFor } from '../src/site/luck.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const iso = process.argv[2] || todayInAthens();
@@ -38,7 +42,6 @@ const moon = sky.pos.moon;
 const ing = sky.moonIngress;
 const moonLine = ing ? `Η Σελήνη ${SIGNS[ing.from].inSign}, στις ${fmtTime(ing.date)} μπαίνει ${SIGNS[ing.sign].inSign}`
   : `Η Σελήνη ${SIGNS[moon.sign].inSign}`;
-const phase = `${Math.round(sky.illumination * 100)}% φωτισμένη · ${sky.waxing ? 'αύξουσα' : 'φθίνουσα'}`;
 
 const css = `
 @font-face{font-family:C;src:url(${fonts('commissioner.woff2')});font-weight:400 700}
@@ -60,6 +63,11 @@ h1{font-family:D;font-weight:700;font-size:120px;line-height:1.05}
 .dots{letter-spacing:10px;font-size:46px}
 .adv{font-size:56px;line-height:1.35;font-weight:500}
 .p{font-size:54px;line-height:1.35}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 0;justify-items:center}
+.g{font-family:S;width:170px;height:170px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:104px;border:6px solid}
+.q{font-family:D;font-weight:700;font-size:104px;line-height:1.08}
+.hl{color:#ffd166}
+.luck{font-size:46px;font-weight:700}
 .moon{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffbea,#f3e6b6 70%,#d8c58a);box-shadow:0 0 90px #fff3c470}
 `;
 let seed = 7;
@@ -69,22 +77,34 @@ const doc = (inner) => `<!doctype html><html lang="el"><head><meta charset="utf-
 const dots = (n) => `<span class="dots">${'●'.repeat(n)}<span style="opacity:.25">${'●'.repeat(5 - n)}</span></span>`;
 
 const frames = [];
-frames.push({ dur: 3.5, html: doc(`<div class="wrap"><div class="kick">${esc(dateLong)}</div><h1>Ζώδια<br>σήμερα</h1><div class="moon"></div><div class="p">${esc(moonLine)}</div><div class="dates">${esc(phase)}</div></div>`) });
+const rows = SIGNS.map((s, i) => { const h = horoscopeFor(i, sky); return { s, i, h, luck: luckFor(i, iso, h.ratings) }; });
+const best = [...rows].sort((a, b) => b.luck.percent - a.luck.percent || a.i - b.i)[0];
+const symGrid = (hi = -1) => `<div class="grid">${SIGNS.map((s, i) => { const [c, soft] = EL[s.element];
+  return `<div class="g" style="background:${soft};border-color:${c};color:${c};${hi >= 0 && i !== hi ? 'opacity:.3' : ''}">${s.symbol}${VS}</div>`; }).join('')}</div>`;
+// Άγκιστρο: ορατό από το πρώτο καρέ, χωρίς εισαγωγή
+frames.push({ dur: 3, html: doc(`<div class="wrap" style="gap:48px"><div class="kick">${esc(dateLong)}</div><div class="q">Ποιο ζώδιο είναι σήμερα <span class="hl">το πιο τυχερό;</span></div>${symGrid()}<div class="p" style="font-size:46px">Βρες το δικό σου · η απάντηση στο τέλος ✨</div></div>`) });
 const lines = [];
-SIGNS.forEach((s, i) => {
-  const h = horoscopeFor(i, sky);
+rows.forEach(({ s, h, luck }) => {
   const [c, soft] = EL[s.element];
   // Η πρώτη παράγραφος αλλάζει ανά ζώδιο (οίκος της Σελήνης): 1–2 προτάσεις
   const sent = h.paras[0].split(/(?<=[.!;])\s/);
   const text = sent[0].length < 90 && sent[1] ? `${sent[0]} ${sent[1]}` : sent[0];
-  lines.push(`${s.symbol} ${s.name}: ${text}`);
+  lines.push(`${s.symbol} ${s.name} (τύχη ${luck.percent}%): ${text}`);
   frames.push({ dur: 5.5, html: doc(`<div class="wrap">
 <div style="display:flex;align-items:center;gap:50px"><div class="sym" style="background:${soft};border-color:${c};color:${c}">${s.symbol}${VS}</div>
 <div><div class="big" style="font-size:124px;white-space:nowrap">${esc(s.name)}</div><div class="dates" style="margin-top:16px">${esc(s.dates)}</div></div></div>
+<div class="luck">Τύχη ημέρας <span class="hl">${luck.percent}%</span></div>
 <div class="rate"><span>Έρωτας</span>${dots(h.ratings.love)}<span>Δουλειά</span>${dots(h.ratings.work)}<span>Διάθεση</span>${dots(h.ratings.mood)}</div>
 <div class="adv" style="font-size:${text.length > 170 ? 48 : 54}px">${esc(text)}</div></div>`) });
 });
-frames.push({ dur: 4, html: doc(`<div class="wrap"><h1 style="font-size:96px">Όλη η πρόβλεψη<br>για το ζώδιό σου</h1><div class="p" style="color:#ffd166;font-weight:700">zodiasimera.com</div><div class="p">Γίνε συνδρομητής για τα ζώδια κάθε μέρα ✨</div></div>`) });
+{ // Αποκάλυψη του πιο τυχερού ζωδίου
+  const [c, soft] = EL[best.s.element];
+  frames.push({ dur: 4, html: doc(`<div class="wrap" style="align-items:flex-start"><div class="kick">Το πιο τυχερό ζώδιο σήμερα</div>
+<div class="sym" style="width:380px;height:380px;font-size:240px;background:${soft};border-color:${c};color:${c}">${best.s.symbol}${VS}</div>
+<div class="big">${esc(best.s.name)}</div><div class="luck" style="font-size:64px">Τύχη <span class="hl">${best.luck.percent}%</span></div></div>`) });
+}
+// Κάλεσμα για σχόλια· με τα 12 σύμβολα όπως στο πρώτο καρέ, για να δένει η επανάληψη
+frames.push({ dur: 4, html: doc(`<div class="wrap" style="gap:48px"><div class="q" style="font-size:92px">Γράψε το ζώδιό σου <span class="hl">στα σχόλια</span></div>${symGrid()}<div class="p">Όλη η πρόβλεψη στο <b class="hl">zodiasimera.com</b> · γίνε συνδρομητής για κάθε μέρα ✨</div></div>`) });
 
 // Καρέ με Chrome
 const { chromium } = loadPlaywright();
@@ -126,7 +146,7 @@ const [y, mo, d] = iso.split('-').map(Number);
 const MONTHS = ['Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου', 'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου', 'Δεκεμβρίου'];
 const meta = {
   title: `Ζώδια σήμερα ${d} ${MONTHS[mo - 1]} ${y} ✨ Προβλέψεις για τα 12 ζώδια #shorts`,
-  description: `Τα ζώδια σήμερα, ${fmtIsoLong(iso)}: έρωτας, δουλειά και διάθεση για τα 12 ζώδια. ${moonLine}.\n\nΟλόκληρη η πρόβλεψη για το ζώδιό σου: https://zodiasimera.com/\n\n${lines.join('\n')}\n\nΟι προβλέψεις υπολογίζονται από τις πραγματικές θέσεις των πλανητών και είναι για ψυχαγωγικούς σκοπούς.\n\n#ζώδια #ζωδιασημερα #ωροσκόπιο #αστρολογία #shorts`,
+  description: `Τα ζώδια σήμερα, ${fmtIsoLong(iso)}: έρωτας, δουλειά και διάθεση για τα 12 ζώδια. ${moonLine}.\n\nΟλόκληρη η πρόβλεψη για το ζώδιό σου: https://zodiasimera.com/\n\n${lines.join('\n')}\n\n⭐ Το πιο τυχερό ζώδιο σήμερα: ${best.s.name} (${best.luck.percent}%). Εσύ τι ζώδιο είσαι; Γράψ' το στα σχόλια!\n\nΟι προβλέψεις υπολογίζονται από τις πραγματικές θέσεις των πλανητών και είναι για ψυχαγωγικούς σκοπούς.\n\n#ζώδια #ζωδιασημερα #ωροσκόπιο #αστρολογία #shorts`,
   tags: ['ζώδια', 'ζώδια σήμερα', 'ωροσκόπιο', 'αστρολογία', 'προβλέψεις ζωδίων', 'zodia simera'],
   duration: +total.toFixed(1),
 };

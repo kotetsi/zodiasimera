@@ -47,7 +47,7 @@ export function yearForecast(ys, i) {
   return { best: { love: best(score.love), work: best(score.work) }, care: [...care.entries()].sort((a, b) => a[0] - b[0]) };
 }
 
-function sections(ys, i) {
+export function yearSections(ys, i) {
   Y0 = ys.from; Y1 = ys.to;
   const s = SIGNS[i];
   const jup = ys.spans.jupiter, sat = ys.spans.saturn;
@@ -122,7 +122,7 @@ function sections(ys, i) {
 }
 
 export function yearSignPage(ys, i) {
-  const { s, fc, big, outer, love, work, personal, monthly } = sections(ys, i);
+  const { s, fc, big, outer, love, work, personal, monthly } = yearSections(ys, i);
   const path = yearPath(ys.year, s);
   const root = '../../';
   const P = (xs) => xs.map((x) => `<p>${esc(x)}</p>`).join('');
