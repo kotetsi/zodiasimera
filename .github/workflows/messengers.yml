@@ -1,0 +1,48 @@
+# Κάθε πρωί τα ζώδια της ημέρας στο κανάλι Telegram και στο κανάλι Viber (scripts/messengers.mjs).
+# Δίκτυο χωρίς secret απλώς παραλείπεται. Τίποτα δεν στέλνεται δύο φορές την ίδια μέρα (data/messengers.json).
+# Secrets: TELEGRAM_BOT_TOKEN (από τον @BotFather), VIBER_CHANNEL_TOKEN (Viber → κανάλι → Developer tools).
+# Το κανάλι Telegram ορίζεται στο src/config.js (social.telegram).
+name: Telegram και Viber
+on:
+  schedule:
+    - cron: '30 6 * * *' # 08:30 χειμερινή ώρα Ελλάδας / 09:30 θερινή (το GitHub μπορεί να καθυστερήσει λίγα λεπτά)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "post = ανάρτηση · check = έλεγχος σύνδεσης χωρίς ανάρτηση · dry = μόνο εμφάνιση κειμένων"
+        required: true
+        default: check
+        type: choice
+        options: [check, dry, post]
+      force:
+        description: "Ξαναστείλε ακόμα κι αν έχει σταλεί σήμερα (1 = ναι)"
+        required: false
+        default: "0"
+permissions:
+  contents: write
+concurrency:
+  group: messengers
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ανάρτηση / έλεγχος
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          VIBER_CHANNEL_TOKEN: ${{ secrets.VIBER_CHANNEL_TOKEN }}
+          VIBER_WEBHOOK_URL: ${{ vars.VIBER_WEBHOOK_URL }}
+          MESSENGERS_FORCE: ${{ inputs.force }}
+        run: node scripts/messengers.mjs ${{ inputs.mode || 'post' }}
+      - name: Αποθήκευση κατάστασης (τι στάλθηκε σήμερα)
+        if: ${{ always() && (inputs.mode || 'post') == 'post' }}
+        run: |
+          git config user.name "zodiasimera-bot"; git config user.email "zodiasimera-bot@users.noreply.github.com"
+          git add data/messengers.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Telegram/Viber: στάλθηκε $(TZ=Europe/Athens date +%F) [skip ci]"
+          for i in 1 2 3; do git push && break; sleep 5; git pull --rebase -q; done

@@ -2,7 +2,7 @@
 // Τα άρθρα είναι στο src/content/blog-posts.js. Εμφανίζονται μόνο όσα έχουν date ≤ ημέρα build.
 import { BLOG_POSTS } from '../content/blog-posts.js';
 import { buildDate } from './seo.js';
-import { page, esc, adSlot, newsletterBox, articleLd, breadcrumbLd, crumbs, ogImage } from './layout.js';
+import { page, esc, adSlot, newsletterBox, articleLd, breadcrumbLd, crumbs, ogImage, followBox } from './layout.js';
 import config from '../config.js';
 
 const MONTHS = ['Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου', 'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου', 'Δεκεμβρίου'];
@@ -33,6 +33,7 @@ export function blogIndexPage(posts) {
 <section class="stack"><h1>Blog: άρθρα για ζώδια και αστρολογία</h1>
 <p class="lede">Οδηγοί, εξηγήσεις και επίκαιρα άρθρα για τα 12 ζώδια, τους πλανήτες και τη Σελήνη. Νέο άρθρο κάθε μέρα.</p></section>
 ${posts.length ? `<section class="stack blog-list">${posts.map((p) => card(p, root)).join('')}</section>` : '<p>Τα πρώτα άρθρα έρχονται σύντομα.</p>'}
+${followBox()}
 ${newsletterBox()}`;
   const pg = page({ path, title: 'Blog: άρθρα για ζώδια και αστρολογία', description: 'Άρθρα για τα ζώδια, τους πλανήτες και τη Σελήνη: οδηγοί, εξηγήσεις και επίκαιρα θέματα αστρολογίας στα ελληνικά. Νέο άρθρο κάθε μέρα.', content, jsonLd: breadcrumbLd(trail) });
   return { path, ...pg, ...(posts.length ? { lastmod: posts[0].date } : {}) };
@@ -55,6 +56,7 @@ ${post.sections.map((x, k) => `<section class="stack prose"><h2>${esc(x.h)}</h2>
 ${faq}
 </article>
 ${related.length ? `<section class="stack"><h2>Διάβασε ακόμα</h2><ul class="plain">${related.map((p) => `<li><a href="${root}blog/${p.slug}/index.html">${esc(p.h1 || p.title)}</a></li>`).join('')}</ul><p><a href="${root}blog/index.html">Όλα τα άρθρα του blog →</a></p></section>` : ''}
+${followBox()}
 ${newsletterBox()}`;
   const image = post.image ? `${config.siteUrl}/${post.image}` : ogImage();
   const jsonLd = [articleLd({ path, headline: post.title, description: post.description, published: post.date, modified: post.updated || post.date, image }), breadcrumbLd(trail)];

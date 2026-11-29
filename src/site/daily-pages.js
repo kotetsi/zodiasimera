@@ -4,7 +4,7 @@
 //  - zodia-avrio/              σύντομη πρόβλεψη της αυριανής για όλα τα ζώδια
 import { SIGNS, BODY_NAMES, PHASE_NAMES } from '../content/signs.js';
 import { horoscopeFor, fmtTime, fmtDate, fmtIsoLong, athensTime, addDays } from '../horoscope.js';
-import { page, esc, glyph, adSlot, ogImage, articleLd, breadcrumbLd, crumbs } from './layout.js';
+import { page, esc, glyph, adSlot, ogImage, articleLd, breadcrumbLd, crumbs, followBox } from './layout.js';
 import { luckFor, luckHtml } from './luck.js';
 
 const cap = (x) => x[0].toUpperCase() + x.slice(1);
@@ -81,6 +81,7 @@ ${crumbs(trail, root)}
   <nav class="chips" aria-label="Ζώδια">${SIGNS.map((s) => `<a class="chip" href="#${s.slug}">${glyph(s.symbol)} ${s.name}</a>`).join('')}</nav>
 </section>
 <div class="day-list">${items.slice(0, 6).join('')}${adSlot()}${items.slice(6).join('')}</div>
+${followBox()}
 <nav class="month-nav" aria-label="Άλλες ημέρες">${prev ? `<a href="${root}${dayPath(prev)}">← ${dayMonth(prev)}</a>` : '<span></span>'}<a href="${root}zodia-simera/index.html">Όλες οι ημέρες</a>${next ? `<a href="${root}${dayPath(next)}">${dayMonth(next)} →</a>` : '<span></span>'}</nav>`;
   const title = `Ζώδια σήμερα ${dm(iso)}: ${hook}`;
   const description = `Ζώδια ${dayMonth(iso)}: ${hook}. Η πρόβλεψη για όλα τα ζώδια σε έρωτα, δουλειά και διάθεση.`;
@@ -145,6 +146,7 @@ ${crumbs(trail, root)}
   <nav class="chips" aria-label="Ζώδια">${SIGNS.map((s) => `<a class="chip" href="#${s.slug}">${glyph(s.symbol)} ${s.name}</a>`).join('')}</nav>
 </section>
 <div class="day-list">${items.slice(0, 6).join('')}${adSlot()}${items.slice(6).join('')}</div>
+${followBox()}
 <p class="chips"><a class="chip" href="${root}index.html">Ζώδια σήμερα</a><a class="chip" href="${root}zodia-simera/index.html">Αρχείο προβλέψεων</a><a class="chip" href="${root}evdomadiaia/index.html">Η εβδομάδα</a></p>`;
   const title = `Ζώδια αύριο ${dm(iso)}: ${hook}`;
   const description = `Ζώδια αύριο ${dayMonth(iso)}: ${hook}. Τι φέρνει η αυριανή μέρα σε κάθε ζώδιο, με τυχερό αριθμό και χρώμα.`;

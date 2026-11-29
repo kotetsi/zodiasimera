@@ -46,6 +46,17 @@ npm test
 3. Το workflow `.github/workflows/build.yml` χτίζει και δημοσιεύει σε κάθε push και κάθε βράδυ στις 00:07 ώρα Ελλάδας.
 4. Όταν υπάρξει domain: Settings → Pages → Custom domain, και συμπλήρωση `siteUrl` στο `src/config.js` (ενεργοποιεί sitemap και canonical).
 
+## Telegram και Viber
+
+Κάθε πρωί στις 8:30 (ώρα Ελλάδας) το workflow «Telegram και Viber» (`.github/workflows/messengers.yml`) στέλνει τα ζώδια της ημέρας στα δύο κανάλια (`scripts/messengers.mjs`): τίτλο της ημέρας, ποσοστό τύχης και μία φράση ανά ζώδιο, ταρώ ημέρας και link στη σελίδα `/zodia-simera/<ημερομηνία>/`. Τα κείμενα βγαίνουν από τα ίδια δεδομένα με τη σελίδα. Δεν στέλνει δύο φορές την ίδια μέρα (`data/messengers.json`) ούτε όταν η σελίδα της ημέρας δεν υπάρχει ακόμα.
+
+Ρύθμιση (μία φορά):
+1. **Telegram**: δημόσιο κανάλι, bot από τον @BotFather ως διαχειριστής με «Δημοσίευση μηνυμάτων». Το token μπαίνει στο secret `TELEGRAM_BOT_TOKEN` και το link του καναλιού στο `src/config.js` → `social.telegram`.
+2. **Viber**: κανάλι από την εφαρμογή στο κινητό. Από Πληροφορίες καναλιού → Developer tools παίρνεις το token, που μπαίνει στο secret `VIBER_CHANNEL_TOKEN`. Το link πρόσκλησης μπαίνει στο `social.viber`. Το Viber θέλει μία φορά webhook https που απαντά 200. Το script το δηλώνει μόνο του στην πρώτη ανάρτηση, στον worker του basketballstats (`/viber/hook`), ή στο `VIBER_WEBHOOK_URL` αν οριστεί ως repository variable.
+3. Έλεγχος χωρίς ανάρτηση: Actions → «Telegram και Viber» → Run workflow → `check`.
+
+Όταν υπάρχει κανάλι στο `social`, το site δείχνει αυτόματα το πλαίσιο «Τα ζώδια σου κάθε πρωί στο κινητό» και τα links στο footer και στο schema (`sameAs`).
+
 ## Πριν από το AdSense
 
 - Πολιτική απορρήτου και σελίδα επικοινωνίας με τα στοιχεία της επιχείρησης.

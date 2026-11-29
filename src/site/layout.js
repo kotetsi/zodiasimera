@@ -283,6 +283,12 @@ a.btn { display: inline-block; text-decoration: none; }
 .trio > .panel { align-content: start; }
 .newsletter form { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: end; }
 .newsletter .wide { grid-column: 1 / -1; }
+.follow { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: center; }
+.follow-btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.follow-btns .btn { display: inline-flex; align-items: center; gap: 8px; color: #fff; }
+.follow-btns svg { width: 1.2em; height: 1.2em; }
+.follow-viber { background: #7360f2; }
+.follow-telegram { background: #229ed9; }
 details.faq { border-bottom: 1px solid var(--line); padding: 10px 0; }
 details.faq summary { font-weight: 600; cursor: pointer; }
 details.faq p { margin: 8px 0 0; }
@@ -348,6 +354,24 @@ const navigation = () => [
   ['ti-zodio-eimai/index.html', 'Τι ζώδιο είμαι;'],
 ];
 
+// Κανάλια του site (config.social)
+const SOCIAL = [['viber', 'Viber'], ['telegram', 'Telegram'], ['facebook', 'Facebook'], ['instagram', 'Instagram'], ['youtube', 'YouTube']];
+export const socialLinks = () => SOCIAL.filter(([k]) => config.social?.[k]).map(([k, name]) => ({ k, name, url: config.social[k] }));
+const ICON = {
+  viber: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.9 2 3 5.2 3 10c0 2.7 1.3 5 3.4 6.5V21l3.4-2.3c.7.1 1.4.2 2.2.2 5.1 0 9-3.2 9-8S17.1 2 12 2zm4.1 11.6c-.2.5-1 1-1.5 1-.4.1-.9.1-2.8-.7-2.4-1-3.9-3.4-4-3.6-.1-.2-1-1.3-1-2.4s.6-1.7.8-1.9c.2-.2.5-.3.6-.3h.5c.1 0 .3 0 .5.4l.7 1.7c.1.1.1.3 0 .4l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.1 1.4 1.8.9.9 1.7 1.1 2 1.3.3.1.4.1.6-.1l.7-.9c.2-.2.3-.2.6-.1l1.6.8c.3.1.4.2.5.3.1.2.1.6-.1 1z"/></svg>',
+  telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1l-4.7-1.5c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></svg>',
+};
+// «Τα ζώδια κάθε πρωί στο κινητό»: εμφανίζεται μόνο όταν υπάρχει κανάλι Viber ή Telegram
+export function followBox() {
+  const ch = socialLinks().filter((x) => x.k === 'viber' || x.k === 'telegram');
+  if (!ch.length) return '';
+  return `<section class="panel follow">
+  <div class="stack"><h2>Τα ζώδια σου κάθε πρωί στο κινητό</h2>
+  <p class="muted">Κάθε μέρα στις 8:30 η πρόβλεψη για τα 12 ζώδια, με το ποσοστό τύχης και το ταρώ της ημέρας. Δωρεάν.</p></div>
+  <p class="follow-btns">${ch.map((x) => `<a class="btn follow-${x.k}" href="${esc(x.url)}" rel="noopener" target="_blank">${ICON[x.k]}${x.name}</a>`).join('')}</p>
+</section>`;
+}
+
 // Φόρμα newsletter (MailerLite). Εμφανίζεται μόνο όταν έχει οριστεί config.newsletterAction.
 export function newsletterBox(signSlug = '') {
   if (!config.newsletterAction) return '';
@@ -376,7 +400,7 @@ export function adSlot() {
 // Εικόνα κοινοποίησης: ανά ζώδιο (static/og/<slug>.png) ή η γενική
 export const ogImage = (slug = 'zodia-simera') => `${config.siteUrl}/og/${slug}.png`;
 export const ORG_LD = () => ({ '@type': 'Organization', '@id': `${config.siteUrl}/#org`, name: config.siteName, url: `${config.siteUrl}/`, logo: ogImage(), legalName: config.company.name, email: config.company.email,
-  address: { '@type': 'PostalAddress', streetAddress: 'Ξανθίππου 7', postalCode: '155 61', addressLocality: 'Χολαργός', addressRegion: 'Αττική', addressCountry: 'GR' } });
+  address: { '@type': 'PostalAddress', streetAddress: 'Ξανθίππου 7', postalCode: '155 61', addressLocality: 'Χολαργός', addressRegion: 'Αττική', addressCountry: 'GR' } , ...(socialLinks().length ? { sameAs: socialLinks().map((x) => x.url) } : {}) });
 // Δομημένα δεδομένα: άρθρο (με ημερομηνίες) και διαδρομή (breadcrumbs)
 export function articleLd({ path, headline, description, published, modified, image }) {
   const url = `${config.siteUrl}/${path.replace(/index\.html$/, '')}`;
@@ -491,6 +515,7 @@ gtag('js',new Date());gtag('config','${esc(config.gaId)}');</script><script asyn
 <main${searchable ? ' data-pagefind-body' : ''}>${content}</main>
 <footer class="site"><p>${esc(config.siteName)} · Οι θέσεις των πλανητών υπολογίζονται καθημερινά για ώρα Αθήνας. Οι προβλέψεις είναι για ψυχαγωγικούς σκοπούς.</p>
 <p class="footer-links"><a href="${root}sxetika/index.html">Σχετικά</a><a href="${root}epikoinonia/index.html">Επικοινωνία</a><a href="${root}apporito/index.html">Πολιτική απορρήτου</a><a href="${root}oroi/index.html">Όροι χρήσης</a><a href="${root}arxeio/index.html">Αρχείο ετών</a>${config.gaId || config.adsenseClient ? '<button type="button" class="linkish" data-cc="show-preferencesModal">Ρυθμίσεις cookies</button>' : ''}</p>
+${socialLinks().length ? `<p class="footer-links"><span>Ακολούθησέ μας:</span>${socialLinks().map((x) => `<a href="${esc(x.url)}" rel="noopener">${x.name}</a>`).join('')}</p>` : ''}
 <p>© ${buildDate.slice(0, 4)} ${esc(config.company.name)}</p></footer>
 ${consentScripts(root)}
 <script>document.addEventListener('toggle',function(e){if(e.target.matches('details.nav-group[open]'))document.querySelectorAll('details.nav-group[open]').forEach(function(d){if(d!==e.target)d.open=false})},true);document.addEventListener('click',function(e){document.querySelectorAll('details.nav-group[open]').forEach(function(d){if(!d.contains(e.target))d.open=false});document.querySelectorAll('details.whatis[open]').forEach(function(d){if(!d.contains(e.target))d.open=false})});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.whatis[open],details.nav-group[open]').forEach(function(d){d.open=false})});</script>
