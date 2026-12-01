@@ -76,7 +76,7 @@ for (const y of eventYears) pages.push(mercuryPage(y, mercuryYear(y), sky.noon))
   const days = [];
   for (let d = first; d <= last; d = addDays(d, 1)) days.push(d);
   for (const d of days) pages.push(archiveDayPage(d === iso ? sky : d === last ? skyTomorrow : skyForDay(d), { first, last, asOf: iso }));
-  pages.push(archiveIndexPage(days, iso), tomorrowPage(skyTomorrow));
+  pages.push(archiveIndexPage(days, iso), tomorrowPage(skyTomorrow, sky));
 }
 // Εκλείψεις: από το 2026 έως το επόμενο έτος
 // (κρατάμε και τα προηγούμενα έτη από το 2026, για να μη χαθούν σελίδες που έχουν ήδη μπει στο Google)

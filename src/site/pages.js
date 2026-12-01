@@ -650,7 +650,7 @@ ${config.newsletterAction ? `<h2>Newsletter</h2>
 <h2>Τα δικαιώματά σου</h2>
 <p>Σύμφωνα με τον Γενικό Κανονισμό Προστασίας Δεδομένων (ΓΚΠΔ), έχεις δικαίωμα πρόσβασης, διόρθωσης, διαγραφής, περιορισμού, φορητότητας και εναντίωσης, καθώς και δικαίωμα να ανακαλέσεις τη συγκατάθεσή σου. Για οτιδήποτε, γράψε μας στο ${esc(c.email)}. Έχεις επίσης δικαίωμα να υποβάλεις καταγγελία στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (www.dpa.gr).</p>
 </section>`;
-  return { path, ...page({ path, title: 'Πολιτική απορρήτου', description: `Πολιτική απορρήτου και cookies του ${config.siteName}.`, content }) };
+  return { path, ...page({ path, title: 'Πολιτική απορρήτου', description: `Πολιτική απορρήτου του ${config.siteName}: ποια cookies χρησιμοποιούμε, πώς τα ελέγχεις και γιατί τα στοιχεία γέννησης στα εργαλεία δεν στέλνονται πουθενά.`, content }) };
 }
 
 export function termsPage() {
@@ -672,7 +672,7 @@ export function termsPage() {
 <h2>Επικοινωνία</h2>
 <p>Για ερωτήσεις σχετικά με τους όρους: ${esc(c.email)}.</p>
 </section>`;
-  return { path, ...page({ path, title: 'Όροι χρήσης', description: `Όροι χρήσης του ${config.siteName}.`, content }) };
+  return { path, ...page({ path, title: 'Όροι χρήσης', description: `Όροι χρήσης του ${config.siteName}: ψυχαγωγικός χαρακτήρας των προβλέψεων, πνευματικά δικαιώματα, εξωτερικοί σύνδεσμοι και ευθύνη για τη χρήση του site.`, content }) };
 }
 
 export function contactPage() {
@@ -687,7 +687,7 @@ export function contactPage() {
 <p><strong>Διεύθυνση:</strong> ${esc(c.address)}</p>
 </section>
 <p class="muted">Οι προβλέψεις υπολογίζονται αυτόματα από τις θέσεις των πλανητών, οπότε δεν μπορούμε να απαντάμε σε προσωπικές αστρολογικές ερωτήσεις. Για τον δικό σου χάρτη δοκίμασε τον <a href="../xartis/index.html">γενέθλιο χάρτη</a> και το <a href="../prosopiko/index.html">προσωπικό ωροσκόπιο</a>.</p>`;
-  return { path, ...page({ path, title: 'Επικοινωνία', description: `Επικοινωνία με το ${config.siteName}.`, content }) };
+  return { path, ...page({ path, title: 'Επικοινωνία', description: `Επικοινωνία με το ${config.siteName}: γράψε μας για ερωτήσεις, παρατηρήσεις, προτάσεις ή συνεργασίες. Email, στοιχεία εταιρείας και διεύθυνση.`, content }) };
 }
 
 // ── Αναζήτηση (Pagefind: το ευρετήριο φτιάχνεται στο GitHub Actions μετά το build) ──

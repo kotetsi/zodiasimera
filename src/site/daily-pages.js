@@ -119,7 +119,19 @@ ${crumbs(trail, root)}
   return { path, ...page({ path, title: 'Αρχείο ημερήσιων προβλέψεων ζωδίων', description: 'Το αρχείο με τις ημερήσιες προβλέψεις για όλα τα ζώδια, ημέρα προς ημέρα, από τις πραγματικές θέσεις των πλανητών.', content, jsonLd: breadcrumbLd(trail) }) };
 }
 
-export function tomorrowPage(sky) {
+// «Σε σύγκριση με σήμερα»: πώς αλλάζουν οι βαθμοί από τη σημερινή στην αυριανή μέρα
+function compareLine(today, tomorrow) {
+  const name = { love: 'η αγάπη', work: 'η δουλειά', mood: 'η διάθεση' };
+  const parts = Object.keys(name).map((k) => {
+    const a = today[k], b = tomorrow[k];
+    if (b > a) return `${name[k]} ανεβαίνει (${a} → ${b})`;
+    if (b < a) return `${name[k]} πέφτει (${a} → ${b})`;
+    return `${name[k]} μένει στο ${b}`;
+  });
+  return `Σε σύγκριση με σήμερα: ${parts.join(', ')}.`;
+}
+
+export function tomorrowPage(sky, skyToday) {
   const iso = sky.iso;
   const path = 'zodia-avrio/index.html';
   const root = '../';
@@ -128,14 +140,22 @@ export function tomorrowPage(sky) {
   const ev = dayEvents(sky);
   const items = SIGNS.map((s, i) => {
     const h = horoscopeFor(i, sky);
+    const cmp = skyToday ? `<p class="muted">${esc(compareLine(horoscopeFor(i, skyToday).ratings, h.ratings))}</p>` : '';
     return `<article class="panel stack el-${s.element}" id="${s.slug}">
   <div class="day-head"><h2>${glyph(s.symbol)} ${s.name} αύριο</h2><span class="muted">${s.dates}</span></div>
-  ${ratingsHtml(h.ratings)}
+  ${ratingsHtml(h.ratings)}${cmp}
   <div class="reading"><p>${esc(toTomorrow(h.paras[0]))}</p><p class="advice">${esc(toTomorrow(h.advice))}</p></div>
   ${luckHtml(luckFor(i, iso, h.ratings))}
   <p class="ev-links"><a href="${root}${dayPath(iso)}#${s.slug}">Ολόκληρη η πρόβλεψη ${s.gen} για ${dayMonth(iso)} →</a></p>
 </article>`;
   });
+  // Τα τρία ζώδια με την καλύτερη αυριανή μέρα (άθροισμα βαθμών) και η αλλαγή του ουρανού από σήμερα
+  const ranked = SIGNS.map((s, i) => { const r = horoscopeFor(i, sky).ratings; return { s, i, r, sum: r.love + r.work + r.mood }; }).sort((a, b) => b.sum - a.sum || a.i - b.i);
+  const top = ranked.slice(0, 3), low = ranked[ranked.length - 1];
+  const moonChange = sky.moonIngress ? '' : skyToday && skyToday.pos.moon.sign !== sky.pos.moon.sign ? `Η Σελήνη έχει περάσει από ${SIGNS[skyToday.pos.moon.sign].acc} ${SIGNS[sky.pos.moon.sign].inSign}, οπότε η αυριανή μέρα έχει άλλο ύφος από τη σημερινή.` : `Η Σελήνη μένει ${SIGNS[sky.pos.moon.sign].inSign} όλη τη μέρα.`;
+  const best = `<section class="panel stack"><h2>Ποια ζώδια έχουν την καλύτερη μέρα αύριο</h2>
+<ol class="plain">${top.map(({ s, r }) => `<li><a href="#${s.slug}">${glyph(s.symbol)} ${s.name}</a>: αγάπη ${r.love}/5, δουλειά ${r.work}/5, διάθεση ${r.mood}/5</li>`).join('')}</ol>
+<p>${moonChange ? `${moonChange} ` : ''}Τη χαμηλότερη βαθμολογία έχει αύριο: ${low.s.name} (σύνολο ${low.sum}/15).</p></section>`;
   const trail = [['Ζώδια Σήμερα', 'index.html'], ['Ζώδια αύριο', path]];
   const content = `
 ${crumbs(trail, root)}
@@ -145,6 +165,7 @@ ${crumbs(trail, root)}
   <p class="lede">Αύριο η Σελήνη βρίσκεται ${SIGNS[sky.pos.moon.sign].inSign}. ${ev.length ? `${cap(ev.join(', '))}.` : ''} Δες τι φέρνει η αυριανή μέρα σε κάθε ζώδιο.</p>
   <nav class="chips" aria-label="Ζώδια">${SIGNS.map((s) => `<a class="chip" href="#${s.slug}">${glyph(s.symbol)} ${s.name}</a>`).join('')}</nav>
 </section>
+${best}
 <div class="day-list">${items.slice(0, 6).join('')}${adSlot()}${items.slice(6).join('')}</div>
 ${followBox()}
 <p class="chips"><a class="chip" href="${root}index.html">Ζώδια σήμερα</a><a class="chip" href="${root}zodia-simera/index.html">Αρχείο προβλέψεων</a><a class="chip" href="${root}evdomadiaia/index.html">Η εβδομάδα</a></p>`;
