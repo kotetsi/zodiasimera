@@ -122,6 +122,7 @@ p { margin: 0; max-width: 65ch; }
 .sign-card .g { font-size: 1.7rem; grid-row: span 2; line-height: 1; width: 3.1rem; height: 3.1rem; display: grid; place-items: center; border-radius: 50%; color: var(--el); background: var(--el-soft); }
 .sign-card strong { font-family: var(--display); font-size: var(--step-1); font-weight: 700; line-height: 1.1; }
 .sign-card small { color: var(--muted); font-size: .82rem; }
+.sign-card .card-line { grid-column: 1 / -1; margin: 6px 0 0; font-size: .9rem; line-height: 1.45; color: var(--muted); }
 .ratings { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .9rem; }
 .rating { display: inline-flex; align-items: center; gap: 8px; }
 .dots { display: inline-flex; gap: 3px; }

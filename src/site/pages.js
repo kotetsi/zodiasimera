@@ -141,7 +141,9 @@ export function homePage(sky, skyTomorrow) {
   const events = upcomingEvents(sky.start, 30).slice(0, 10);
   const cards = SIGNS.map((s, i) => {
     const h = horoscopeFor(i, sky);
-    return `<a class="sign-card el-${s.element}" href="${signLink(root, s)}">${glyph(s.symbol)}<strong>${s.name}</strong><small>${s.dates}</small><span></span>${ratingsHtml(h.ratings)}</a>`;
+    // Μία πρόταση της ημέρας σε κάθε κάρτα: η αρχική έχει έτσι πραγματικό κείμενο για το «ζώδια σήμερα»
+    const line = h.paras[0].split(/(?<=[.!;])\s/)[0].trim();
+    return `<a class="sign-card el-${s.element}" href="${signLink(root, s)}">${glyph(s.symbol)}<strong>${s.name}</strong><small>${s.dates}</small><span></span>${ratingsHtml(h.ratings)}<p class="card-line">${esc(line)}</p></a>`;
   }).join('');
   const content = `
 <section class="split night">
