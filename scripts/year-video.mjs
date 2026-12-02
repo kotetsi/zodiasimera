@@ -178,12 +178,23 @@ if (mode === 'short') {
   for (const i of which) {
     const d = signData(i);
     const frames = signFrames(d, { hook: true });
-    frames.push({ dur: 4, html: doc(`<div class="q" style="font-size:84px">Όλη η πρόβλεψη <span class="hl">μήνα μήνα</span></div><div class="p hl" style="font-weight:700;font-size:50px">${esc(d.url)}</div><div class="p">Γράψε στα σχόλια: τι θέλεις να σου φέρει το ${year}; ✨</div>`, d.url) });
+    // Ερώτηση για σχόλια (διάδραση): το «τι περιμένεις από το 2027;» έφερε 163 likes και πολλές απαντήσεις στο Facebook (2/12/2026),
+    // οπότε μένει η βάση και εναλλάσσεται με παρόμοιες προσωπικές ερωτήσεις ανά ζώδιο.
+    const pl = d.s.name; // «Κριός, τι περιμένεις…»
+    const YQ = [
+      [`Τι περιμένεις <span class="hl">από το ${year};</span>`, `${pl}, τι περιμένεις από το ${year}; Γράψ' το στα σχόλια 👇`],
+      [`Ποιον μήνα του ${year} <span class="hl">περιμένεις πιο πολύ;</span>`, `${pl}, ποιον μήνα του ${year} περιμένεις πιο πολύ; Γράψ' τον στα σχόλια 👇`],
+      [`Με μία λέξη: <span class="hl">τι θέλεις να σου φέρει</span> το ${year};`, `${pl}, με μία λέξη: τι θέλεις να σου φέρει το ${year}; 👇`],
+      [`Το ${year - 1} με ένα emoji: <span class="hl">πώς ήταν για σένα;</span>`, `${pl}, πώς ήταν για σένα το ${year - 1}; Πες το με ένα emoji και γράψε τι περιμένεις από το ${year} 👇`],
+    ];
+    const [qHtml, question] = YQ[i % YQ.length];
+    frames.push({ dur: 5, html: doc(`<div class="kick">${esc(d.s.name)} ${year}</div><div class="q" style="font-size:88px">${qHtml}</div><div class="p" style="font-size:58px;font-weight:700">Γράψ' το <span class="hl">στα σχόλια</span> 👇</div><div class="p" style="font-size:44px">Όλη η πρόβλεψη μήνα μήνα: <b class="hl">${esc(d.url)}</b></div>`, d.url) });
     const out = join(outDir, `zodia-${year}-${d.s.slug}.mp4`);
     const total = await render(frames, out, { xfade: true });
     const meta = {
       title: `${d.s.name} ${year}: τι σου φέρνει η χρονιά ✨ Ζώδια ${year} #shorts`,
-      description: `${d.s.name} ${year}: η ετήσια πρόβλεψη σε 30 δευτερόλεπτα. Πού έρχεται η τύχη, πού θέλει υπομονή, οι καλύτεροι μήνες για έρωτα και δουλειά και πότε να προσέχεις.\n\nΌλη η πρόβλεψη μήνα μήνα: https://${d.url}\n\n♃ ${d.jup.when}: ο Δίας ${d.jup.where}. ${d.jup.text}\n♄ ${d.sat.when}: ο Κρόνος ${d.sat.where}.\nΈρωτας: ${listMonths(d.fc.best.love)}\nΔουλειά και χρήματα: ${listMonths(d.fc.best.work)}\n${d.care.length ? `Προσοχή: ${d.care.map((c) => c.m).join(', ')}\n` : ''}\nΕσύ τι περιμένεις από το ${year}; Γράψ' το στα σχόλια!\n\n${DISCLAIMER}\n\n#ζώδια${year} #${d.s.name.replace(/\s/g, '')} #ζώδια #ωροσκόπιο #αστρολογία #shorts`,
+      description: `${d.s.name} ${year}: η ετήσια πρόβλεψη σε 30 δευτερόλεπτα. Πού έρχεται η τύχη, πού θέλει υπομονή, οι καλύτεροι μήνες για έρωτα και δουλειά και πότε να προσέχεις.\n\nΌλη η πρόβλεψη μήνα μήνα: https://${d.url}\n\n♃ ${d.jup.when}: ο Δίας ${d.jup.where}. ${d.jup.text}\n♄ ${d.sat.when}: ο Κρόνος ${d.sat.where}.\nΈρωτας: ${listMonths(d.fc.best.love)}\nΔουλειά και χρήματα: ${listMonths(d.fc.best.work)}\n${d.care.length ? `Προσοχή: ${d.care.map((c) => c.m).join(', ')}\n` : ''}\n💬 ${question}\n\n${DISCLAIMER}\n\n#ζώδια${year} #${d.s.name.replace(/\s/g, '')} #ζώδια #ωροσκόπιο #αστρολογία #shorts`,
+      question, // η ερώτηση για τις λεζάντες (Facebook, Instagram)
       tags: [`${d.s.name} ${year}`, ...TAGS],
       duration: +total.toFixed(1),
     };
