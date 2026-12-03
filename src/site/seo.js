@@ -94,6 +94,8 @@ export function metadata(path, title, description) {
   } else if (path === 'taro/index.html') {
     title = `Ταρώ ημέρας ${shortDate(buildDate)}: ${title.split(': ')[1].split(',')[0]}`;
     description = 'Δες την κάρτα ταρώ της ημέρας και την κάρτα για κάθε ζώδιο. Συμβολικές ερμηνείες για έρωτα και δουλειά, με ψυχαγωγικό χαρακτήρα.';
+  } else if (path === 'taro/nai-i-oxi/index.html') {
+    // κρατά τον δικό της τίτλο
   } else if (path.startsWith('taro/')) {
     title = title.split(':')[0] + ': Ερμηνεία και συμβολισμός';
   } else if (path === 'ti-zodio-eimai/index.html') {
