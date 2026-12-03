@@ -125,6 +125,12 @@ p { margin: 0; max-width: 65ch; }
 .yn-verdict { font-family: var(--display); font-size: var(--step-4, 2.6rem); font-weight: 700; line-height: 1; margin: 0; }
 .yn-yes { color: #1f8a4c; } .yn-no { color: #c0392b; } .yn-maybe { color: #b7791f; }
 .yn-tag { font-weight: 700; white-space: nowrap; }
+.qz h2 { font-size: var(--step-2); }
+.qz-bar { height: 6px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.qz-bar i { display: block; height: 100%; background: var(--violet); }
+.qz-opts { display: grid; gap: 10px; }
+.qz-opt { font: 500 1rem var(--body); text-align: left; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: inherit; cursor: pointer; }
+.qz-opt:hover, .qz-opt:focus-visible { border-color: var(--violet); background: var(--violet-soft); }
 .my-sign { display: grid; gap: 10px; justify-items: start; }
 .my-sign .my-sign-card { width: 100%; border-width: 2px; border-color: var(--el, var(--brass)); }
 .my-sign-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .95rem; }
