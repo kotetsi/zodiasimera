@@ -197,7 +197,7 @@ ${adSlot()}
 <section class="stack"><h2>Εργαλεία και προβλέψεις</h2><div class="chips">${[
     ['ti-zodio-eimai', 'Τι ζώδιο είμαι;'], ['oroskopos', 'Ο ωροσκόπος μου'], ['selinako-zodio', 'Σεληνιακό ζώδιο'], ['afroditi-zodio', 'Αφροδίτη'], ['aris-zodio', 'Άρης'], ['xartis', 'Γενέθλιος χάρτης'], ['synastria', 'Συναστρία και Χάρτης Σχέσης'],
     [`zodia-${FEATURED_YEAR}`, `Ζώδια ${FEATURED_YEAR}`], ['evdomadiaia', 'Εβδομαδιαίες προβλέψεις'], ['miniaia', 'Μηνιαίες προβλέψεις'],
-    ['panselinoi', 'Πανσέληνοι'], [`ekleipseis-${FEATURED_YEAR}`, `Εκλείψεις ${FEATURED_YEAR}`], ['genethlia', 'Γεννημένοι μέρα προς μέρα'], ['taro', 'Ταρώ ημέρας'], [`anadromos-ermis-${FEATURED_YEAR}`, `Ανάδρομος Ερμής ${FEATURED_YEAR}`], ['kinezika-zodia', 'Κινέζικο ωροσκόπιο'], ['arithmologia', 'Αριθμολογία'],
+    ['panselinoi', 'Πανσέληνοι'], [`ekleipseis-${FEATURED_YEAR}`, `Εκλείψεις ${FEATURED_YEAR}`], ['genethlia', 'Γεννημένοι μέρα προς μέρα'], ['taro', 'Ταρώ ημέρας'], ['taro/nai-i-oxi', 'Ταρώ Ναι ή Όχι'], [`anadromos-ermis-${FEATURED_YEAR}`, `Ανάδρομος Ερμής ${FEATURED_YEAR}`], ['kinezika-zodia', 'Κινέζικο ωροσκόπιο'], ['arithmologia', 'Αριθμολογία'],
   ].map(([h, l]) => `<a class="chip" href="${h}/index.html">${l}</a>`).join('')}</div></section>
 ${latestPostsHtml(root)}
 ${followBox()}

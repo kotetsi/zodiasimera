@@ -122,6 +122,9 @@ p { margin: 0; max-width: 65ch; }
 .sign-card .g { font-size: 1.7rem; grid-row: span 2; line-height: 1; width: 3.1rem; height: 3.1rem; display: grid; place-items: center; border-radius: 50%; color: var(--el); background: var(--el-soft); }
 .sign-card strong { font-family: var(--display); font-size: var(--step-1); font-weight: 700; line-height: 1.1; }
 .sign-card small { color: var(--muted); font-size: .82rem; }
+.yn-verdict { font-family: var(--display); font-size: var(--step-4, 2.6rem); font-weight: 700; line-height: 1; margin: 0; }
+.yn-yes { color: #1f8a4c; } .yn-no { color: #c0392b; } .yn-maybe { color: #b7791f; }
+.yn-tag { font-weight: 700; white-space: nowrap; }
 .my-sign { display: grid; gap: 10px; justify-items: start; }
 .my-sign .my-sign-card { width: 100%; border-width: 2px; border-color: var(--el, var(--brass)); }
 .my-sign-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .95rem; }
