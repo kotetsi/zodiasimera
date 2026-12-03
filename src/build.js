@@ -21,6 +21,7 @@ import { archiveDayPage, archiveIndexPage, tomorrowPage } from './site/daily-pag
 import { birthdayPage, birthdayIndexPage, allBirthdays } from './site/birthday-pages.js';
 import { eclipseYear, eclipsePage } from './site/eclipse-pages.js';
 import { tarotPages } from './site/tarot-pages.js';
+import { quizPage } from './site/quiz-pages.js';
 import { merchPage } from './site/merch.js';
 import { blogPages, blogFeed } from './site/blog-pages.js';
 import { setBuildDate, featuredYear } from './site/seo.js';
@@ -84,6 +85,8 @@ for (const y of eventYears) pages.push(mercuryPage(y, mercuryYear(y), sky.noon))
 { const ys = []; for (let y = Math.min(2026, curY); y <= curY + 1; y++) ys.push(y); for (const y of ys) pages.push(eclipsePage(y, eclipseYear(y), ys)); }
 // Ταρώ ημέρας και οι 22 κάρτες
 pages.push(...tarotPages(iso));
+// Κουίζ
+pages.push(quizPage());
 // Blog
 pages.push(...blogPages());
 // Γεννημένοι μέρα προς μέρα (366 σελίδες)
