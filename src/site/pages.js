@@ -3,7 +3,7 @@ import { LOVE_GUIDES } from '../content/love-guides.js';
 import { buildDate } from './seo.js';
 import { SIGNS, BODY_NAMES, ASPECT_NAMES, ELEMENTS, MODALITIES, PHASE_NAMES } from '../content/signs.js';
 import * as C from '../content/compatibility-texts.js';
-import { ASC_SIGN } from '../content/natal-texts.js';
+import { ASC_SIGN, MOON_SIGN, VENUS_SIGN, MARS_SIGN } from '../content/natal-texts.js';
 import { horoscopeFor, fmtTime, fmtDate, fmtIsoLong } from '../horoscope.js';
 import config from '../config.js';
 import { page, esc, glyph, adSlot, FEATURED_YEAR, newsletterBox, ogImage, articleLd, breadcrumbLd, crumbs, ORG_LD, followBox } from './layout.js';
@@ -173,7 +173,7 @@ ${adSlot()}
   <div class="signs">${cards}</div>
 </section>
 <section class="stack"><h2>Εργαλεία και προβλέψεις</h2><div class="chips">${[
-    ['ti-zodio-eimai', 'Τι ζώδιο είμαι;'], ['oroskopos', 'Ο ωροσκόπος μου'], ['xartis', 'Γενέθλιος χάρτης'], ['synastria', 'Συναστρία και Χάρτης Σχέσης'],
+    ['ti-zodio-eimai', 'Τι ζώδιο είμαι;'], ['oroskopos', 'Ο ωροσκόπος μου'], ['selinako-zodio', 'Σεληνιακό ζώδιο'], ['afroditi-zodio', 'Αφροδίτη'], ['aris-zodio', 'Άρης'], ['xartis', 'Γενέθλιος χάρτης'], ['synastria', 'Συναστρία και Χάρτης Σχέσης'],
     [`zodia-${FEATURED_YEAR}`, `Ζώδια ${FEATURED_YEAR}`], ['evdomadiaia', 'Εβδομαδιαίες προβλέψεις'], ['miniaia', 'Μηνιαίες προβλέψεις'],
     ['panselinoi', 'Πανσέληνοι'], [`ekleipseis-${FEATURED_YEAR}`, `Εκλείψεις ${FEATURED_YEAR}`], ['genethlia', 'Γεννημένοι μέρα προς μέρα'], ['taro', 'Ταρώ ημέρας'], [`anadromos-ermis-${FEATURED_YEAR}`, `Ανάδρομος Ερμής ${FEATURED_YEAR}`], ['kinezika-zodia', 'Κινέζικο ωροσκόπιο'], ['arithmologia', 'Αριθμολογία'],
   ].map(([h, l]) => `<a class="chip" href="${h}/index.html">${l}</a>`).join('')}</div></section>
@@ -476,7 +476,7 @@ ${adSlot()}
 <section class="stack"><h2>Συχνές ερωτήσεις</h2>
 ${NATAL_FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
 </section>
-<section class="stack"><h2>Συνέχισε με</h2><div class="chips"><a class="chip" href="../odigos/pos-diavazo-genethlio-xarti/index.html">Πώς διαβάζω τον χάρτη μου</a><a class="chip" href="../oroskopos/index.html">Υπολογισμός ωροσκόπου</a><a class="chip" href="../synastria/index.html">Συναστρία: ταιριάζουμε;</a><a class="chip" href="../prosopiko/index.html">Προσωπικό ημερήσιο ωροσκόπιο</a></div></section>
+<section class="stack"><h2>Συνέχισε με</h2><div class="chips"><a class="chip" href="../odigos/pos-diavazo-genethlio-xarti/index.html">Πώς διαβάζω τον χάρτη μου</a><a class="chip" href="../oroskopos/index.html">Υπολογισμός ωροσκόπου</a><a class="chip" href="../selinako-zodio/index.html">Σεληνιακό ζώδιο</a><a class="chip" href="../afroditi-zodio/index.html">Αφροδίτη</a><a class="chip" href="../aris-zodio/index.html">Άρης</a><a class="chip" href="../synastria/index.html">Συναστρία: ταιριάζουμε;</a><a class="chip" href="../prosopiko/index.html">Προσωπικό ημερήσιο ωροσκόπιο</a></div></section>
 <script src="../assets/astronomy.min.js"></script>
 <script>${script}</script>`;
   const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: NATAL_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
@@ -484,9 +484,12 @@ ${NATAL_FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}
 }
 
 // ── Τι ζώδιο είμαι; ─────────────────────────────────────────────────────
+// Ζώνες ώρας για τα απλά εργαλεία που θέλουν μόνο ημερομηνία (χωρίς πόλη)
+const BIRTH_ZONES = [['Europe/Athens', 'Ελλάδα / Κύπρος'], ['Europe/London', 'Ηνωμένο Βασίλειο'], ['Europe/Berlin', 'Γερμανία, Ιταλία, Γαλλία κ.ά.'], ['America/New_York', 'ΗΠΑ (Ανατολική ακτή)'], ['America/Chicago', 'ΗΠΑ (Κεντρικές)'], ['America/Los_Angeles', 'ΗΠΑ (Δυτική ακτή)'], ['Australia/Melbourne', 'Αυστραλία (Μελβούρνη, Σίδνεϊ)'], ['America/Toronto', 'Καναδάς (Τορόντο)']];
+
 export function sunSignPage(script) {
   const path = 'ti-zodio-eimai/index.html';
-  const zones = [['Europe/Athens', 'Ελλάδα / Κύπρος'], ['Europe/London', 'Ηνωμένο Βασίλειο'], ['Europe/Berlin', 'Γερμανία, Ιταλία, Γαλλία κ.ά.'], ['America/New_York', 'ΗΠΑ (Ανατολική ακτή)'], ['America/Chicago', 'ΗΠΑ (Κεντρικές)'], ['America/Los_Angeles', 'ΗΠΑ (Δυτική ακτή)'], ['Australia/Melbourne', 'Αυστραλία (Μελβούρνη, Σίδνεϊ)'], ['America/Toronto', 'Καναδάς (Τορόντο)']];
+  const zones = BIRTH_ZONES;
   const rows = SIGNS.map((s) => `<tr><td>${glyph(s.symbol)} <a href="zodia/${s.slug}/index.html">${s.name}</a></td><td>${s.dates}</td><td>${ELEMENTS[s.element].name}</td><td>${BODY_NAMES[s.ruler].short}</td></tr>`).join('').replace(/href="zodia\//g, 'href="../zodia/');
   const content = `
 <section class="stack"><p class="eyebrow">Δωρεάν υπολογισμός</p><h1>Τι ζώδιο είμαι;</h1>
@@ -531,6 +534,82 @@ ${adSlot()}
 <script src="../assets/astronomy.min.js"></script>
 <script>${script}</script>`;
   return { path, ...page({ path, title: 'Υπολογισμός ωροσκόπου: ποιος είναι ο ωροσκόπος μου;', description: 'Βρες δωρεάν τον ωροσκόπο σου από την ημερομηνία, την ώρα και τον τόπο γέννησης. Τι σημαίνει ο ωροσκόπος σε κάθε ζώδιο, με ερμηνείες στα ελληνικά.', content }) };
+}
+
+// ── Σελήνη / Αφροδίτη / Άρης: σε ποιο ζώδιο είναι; (υπολογίζεται στον browser) ──
+export const PLANET_SIGN_PAGES = {
+  moon: {
+    slug: 'selinako-zodio', btn: 'Βρες τη Σελήνη μου', texts: MOON_SIGN, name: 'Σελήνη', inName: 'η Σελήνη', label: 'Σεληνιακό ζώδιο', h3: (s) => `Σελήνη ${s.inSign}`,
+    h1: 'Σεληνιακό ζώδιο: σε ποιο ζώδιο είναι η Σελήνη μου;',
+    title: 'Σεληνιακό ζώδιο: υπολόγισε δωρεάν πού είναι η Σελήνη σου',
+    description: 'Βρες δωρεάν το σεληνιακό σου ζώδιο από την ημερομηνία γέννησης. Τι λέει η Σελήνη σε κάθε ζώδιο για τα συναισθήματα και τις ανάγκες σου.',
+    lede: 'Η Σελήνη δείχνει τον συναισθηματικό σου κόσμο: τι χρειάζεσαι για να νιώσεις ασφάλεια, πώς αντιδράς όταν πληγώνεσαι και τι σε ηρεμεί. Μαζί με τον Ήλιο και τον ωροσκόπο είναι ένα από τα τρία βασικά σημεία του χάρτη σου.',
+    about: ['Το «ζώδιο» που ξέρουν όλοι είναι η θέση του Ήλιου τη μέρα που γεννήθηκες. Η Σελήνη όμως κινείται πολύ πιο γρήγορα: αλλάζει ζώδιο κάθε δυόμισι μέρες περίπου. Γι’ αυτό δύο άνθρωποι με το ίδιο ζώδιο μπορεί να έχουν εντελώς διαφορετική Σελήνη και να αντιδρούν πολύ διαφορετικά στα συναισθήματα.',
+      'Αν ο Ήλιος δείχνει ποιος θέλεις να είσαι, η Σελήνη δείχνει ποιος είσαι όταν κανείς δεν σε κοιτάζει: στο σπίτι, στην κούραση, σε μια δύσκολη στιγμή. Πολλοί αναγνωρίζουν τον εαυτό τους περισσότερο στην περιγραφή της Σελήνης τους παρά σε εκείνη του ζωδίου τους.'],
+    faq: [
+      ['Χρειάζομαι την ώρα γέννησης;', 'Συνήθως όχι. Η Σελήνη μένει περίπου δυόμισι μέρες σε κάθε ζώδιο, οπότε τις περισσότερες μέρες η ημερομηνία αρκεί. Αν τη μέρα που γεννήθηκες άλλαξε ζώδιο, το εργαλείο σού δείχνει την ώρα της αλλαγής και τις δύο εκδοχές· τότε η ώρα γέννησης δίνει την ακριβή απάντηση.'],
+      ['Ποια η διαφορά σεληνιακού ζωδίου και ωροσκόπου;', 'Το σεληνιακό ζώδιο είναι το ζώδιο όπου βρισκόταν η Σελήνη όταν γεννήθηκες και μιλά για τα συναισθήματα. Ο ωροσκόπος είναι το ζώδιο που ανέτελλε στον ορίζοντα και μιλά για το πώς σε βλέπουν οι άλλοι. Ο ωροσκόπος θέλει πάντα ακριβή ώρα και τόπο γέννησης.'],
+      ['Ποια χώρα να διαλέξω;', 'Τη χώρα όπου γεννήθηκες, για να μετατραπεί σωστά η ώρα. Για ακόμα μεγαλύτερη ακρίβεια με πόλη γέννησης, άνοιξε τον γενέθλιο χάρτη.'],
+    ],
+  },
+  venus: {
+    slug: 'afroditi-zodio', btn: 'Βρες την Αφροδίτη μου', texts: VENUS_SIGN, name: 'Αφροδίτη', inName: 'η Αφροδίτη', label: 'Αφροδίτη', h3: (s) => `Αφροδίτη ${s.inSign}`,
+    h1: 'Σε ποιο ζώδιο είναι η Αφροδίτη μου;',
+    title: 'Αφροδίτη στο ζώδιο: πώς αγαπάς; Υπολογισμός δωρεάν',
+    description: 'Βρες σε ποιο ζώδιο ήταν η Αφροδίτη όταν γεννήθηκες. Τι λέει για το πώς αγαπάς, τι σε ελκύει και πώς δείχνεις τρυφερότητα, για τα 12 ζώδια.',
+    lede: 'Η Αφροδίτη είναι ο πλανήτης της αγάπης και της έλξης. Το ζώδιο όπου βρισκόταν όταν γεννήθηκες δείχνει πώς ερωτεύεσαι, τι σε τραβά σε έναν άνθρωπο και πώς δείχνεις ότι νοιάζεσαι.',
+    about: ['Η Αφροδίτη δεν απομακρύνεται ποτέ πολύ από τον Ήλιο, γι’ αυτό βρίσκεται είτε στο ίδιο ζώδιο με το δικό σου είτε έως δύο ζώδια πριν ή μετά. Μένει περίπου έναν μήνα σε κάθε ζώδιο, εκτός από τις περιόδους που γίνεται ανάδρομη και μένει περισσότερο.',
+      'Αν θέλεις να καταλάβεις πώς αγαπά ένας άνθρωπος, η Αφροδίτη του λέει περισσότερα από το ζώδιό του. Σύγκρινέ την και με τον <a href="../aris-zodio/index.html">Άρη</a>: η Αφροδίτη δείχνει τι σε ελκύει, ο Άρης πώς το διεκδικείς.'],
+    faq: [
+      ['Χρειάζομαι την ώρα γέννησης;', 'Σχεδόν ποτέ. Η Αφροδίτη μένει περίπου έναν μήνα σε κάθε ζώδιο. Μόνο αν γεννήθηκες τη μέρα που άλλαξε ζώδιο χρειάζεται η ώρα, και το εργαλείο σού το λέει.'],
+      ['Τι σημαίνει ανάδρομη Αφροδίτη στον χάρτη;', 'Περίπου κάθε 18 μήνες η Αφροδίτη φαίνεται να κινείται ανάποδα για περίπου 40 μέρες. Όσοι γεννήθηκαν τότε συχνά εκφράζουν την αγάπη πιο εσωτερικά και ξανασκέφτονται πολύ τι θέλουν σε μια σχέση. Το εργαλείο σού δείχνει αν η δική σου ήταν ανάδρομη.'],
+      ['Μπορώ να δω την Αφροδίτη του συντρόφου μου;', 'Ναι, βάλε τη δική του ημερομηνία γέννησης. Για πλήρη σύγκριση δύο χαρτών δοκίμασε τη <a href="../synastria/index.html">συναστρία</a>.'],
+    ],
+  },
+  mars: {
+    slug: 'aris-zodio', btn: 'Βρες τον Άρη μου', texts: MARS_SIGN, name: 'Άρης', inName: 'ο Άρης', label: 'Άρης', h3: (s) => `Άρης ${s.inSign}`,
+    h1: 'Σε ποιο ζώδιο είναι ο Άρης μου;',
+    title: 'Άρης στο ζώδιο: πώς διεκδικείς; Υπολογισμός δωρεάν',
+    description: 'Βρες σε ποιο ζώδιο ήταν ο Άρης όταν γεννήθηκες. Τι λέει για το πώς δρας, πώς διεκδικείς, πώς θυμώνεις και τι σε κινεί, για τα 12 ζώδια.',
+    lede: 'Ο Άρης είναι ο πλανήτης της ενέργειας και της διεκδίκησης. Το ζώδιο όπου βρισκόταν όταν γεννήθηκες δείχνει πώς κυνηγάς αυτό που θέλεις, πώς αντιδράς στη σύγκρουση και τι σου δίνει κίνητρο.',
+    about: ['Ο Άρης κινείται πιο αργά από τον Ήλιο και μένει περίπου ενάμιση με δύο μήνες σε κάθε ζώδιο. Όταν γίνεται ανάδρομος, κάθε δύο χρόνια περίπου, μπορεί να μείνει στο ίδιο ζώδιο και επτά μήνες. Γι’ αυτό ο Άρης σου συχνά είναι σε άλλο ζώδιο από τον Ήλιο σου.',
+      'Ο Άρης δείχνει τη δύναμή σου στη δουλειά, στον αθλητισμό και στον έρωτα. Διάβασέ τον μαζί με την <a href="../afroditi-zodio/index.html">Αφροδίτη</a>: η Αφροδίτη δείχνει τι σε ελκύει, ο Άρης πώς το διεκδικείς.'],
+    faq: [
+      ['Χρειάζομαι την ώρα γέννησης;', 'Σχεδόν ποτέ. Ο Άρης μένει εβδομάδες ή μήνες σε κάθε ζώδιο. Μόνο αν γεννήθηκες τη μέρα που άλλαξε ζώδιο χρειάζεται η ώρα, και το εργαλείο σού το λέει.'],
+      ['Τι σημαίνει ανάδρομος Άρης στον χάρτη;', 'Περίπου κάθε δύο χρόνια ο Άρης φαίνεται να κινείται ανάποδα για δύο με δυόμισι μήνες. Όσοι γεννήθηκαν τότε συχνά σκέφτονται πολύ πριν δράσουν και στρέφουν την ενέργειά τους προς τα μέσα. Το εργαλείο σού δείχνει αν ο δικός σου ήταν ανάδρομος.'],
+      ['Ο Άρης μου είναι στο ίδιο ζώδιο με το ζώδιό μου. Τι σημαίνει;', 'Ότι ο τρόπος που δρας ταιριάζει πολύ με αυτό που είσαι: τα χαρακτηριστικά του ζωδίου σου φαίνονται ακόμα πιο έντονα στις πράξεις σου.'],
+    ],
+  },
+};
+
+export function planetSignPage(body, script) {
+  const P = PLANET_SIGN_PAGES[body];
+  const path = `${P.slug}/index.html`;
+  const others = Object.entries(PLANET_SIGN_PAGES).filter(([k]) => k !== body).map(([, o]) => `<a class="chip" href="../${o.slug}/index.html">${o.label}</a>`).join('');
+  const list = SIGNS.map((s, i) => `<div class="stack" id="${s.slug}"><h3>${glyph(s.symbol)} ${P.h3(s)}</h3><p>${esc(P.texts[i])}</p></div>`).join('');
+  const content = `
+<section class="stack"><p class="eyebrow">Δωρεάν υπολογισμός</p><h1>${P.h1}</h1>
+<p class="lede">${P.lede}</p></section>
+<form id="ps-form" class="panel natal-form" novalidate>
+  <label class="field"><span>Ημερομηνία γέννησης</span><input id="ps-date" type="date" min="1800-01-01" max="2050-12-31" required></label>
+  <label class="field"><span>Ώρα <small class="muted">(προαιρετικά)</small></span><input id="ps-time" type="time" step="60"></label>
+  <label class="field wide"><span>Πού γεννήθηκες</span><select id="ps-tz">${BIRTH_ZONES.map(([z, l]) => `<option value="${z}">${l}</option>`).join('')}</select></label>
+  <p id="ps-error" class="error wide" role="alert" hidden></p>
+  <div class="wide"><button type="submit" class="btn">${P.btn}</button></div>
+</form>
+<div id="ps-result" class="stack-lg" aria-live="polite"><noscript><p>Ο υπολογισμός χρειάζεται JavaScript.</p></noscript></div>
+${adSlot()}
+<section class="stack-lg"><h2>Τι δείχνει ${P.inName} στον χάρτη</h2>
+<div class="reading">${P.about.map((t) => `<p>${t}</p>`).join('')}</div>
+<div class="readings">${list}</div></section>
+<section class="stack"><h2>Συχνές ερωτήσεις</h2>
+${P.faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('\n')}</section>
+<section class="stack"><h2>Συνέχισε με</h2><div class="chips">${others}<a class="chip" href="../oroskopos/index.html">Ωροσκόπος</a><a class="chip" href="../xartis/index.html">Γενέθλιος χάρτης</a></div></section>
+<script src="../assets/astronomy.min.js"></script>
+<script>${script}</script>`;
+  const strip = (h) => h.replace(/<[^>]+>/g, '');
+  const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: P.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) };
+  return { path, ...page({ path, title: P.title, description: P.description, content, jsonLd }) };
 }
 
 // ── Προσωπικό ημερήσιο ωροσκόπιο (υπολογίζεται στον browser) ─────────────
