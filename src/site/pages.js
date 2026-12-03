@@ -21,6 +21,26 @@ const wheelSvg = (pos) => drawWheel(pos, {
 const PLANETS = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 const ALL = ['sun', 'moon', ...PLANETS, 'node'];
 
+// «Το ζώδιό μου»: το ζώδιο του επισκέπτη μένει μόνο στον browser του (localStorage «zs-sign»)
+const MY_SIGN_HOME_JS = `(function(){var K='zs-sign',box=document.getElementById('my-sign'),grid=document.querySelector('.signs');if(!box||!grid)return;
+var cards=[].slice.call(grid.querySelectorAll('.sign-card'));
+function get(){try{return localStorage.getItem(K)}catch(e){return null}}
+function set(v){try{if(v)localStorage.setItem(K,v);else localStorage.removeItem(K)}catch(e){}}
+function render(){var slug=get(),mine=null;cards.forEach(function(c){var on=c.getAttribute('data-sign')===slug;c.classList.toggle('mine',on);if(on)mine=c});
+box.innerHTML='';
+if(mine){var h=document.createElement('p');h.className='eyebrow';h.textContent='Το ζώδιό σου σήμερα';box.appendChild(h);
+var c=mine.cloneNode(true);c.classList.add('my-sign-card');box.appendChild(c);
+var b=document.createElement('button');b.type='button';b.className='btn-ghost';b.textContent='Άλλαξε ζώδιο';b.onclick=function(){set(null);render()};box.appendChild(b);}
+else{var row=document.createElement('label');row.className='my-sign-row';row.appendChild(document.createTextNode('Διάλεξε το ζώδιό σου μία φορά και θα το βλέπεις πρώτο κάθε μέρα: '));
+var sel=document.createElement('select');sel.innerHTML='<option value="">Το ζώδιό μου…</option>';cards.forEach(function(c){var o=document.createElement('option');o.value=c.getAttribute('data-sign');o.textContent=c.querySelector('strong').textContent;sel.appendChild(o)});
+sel.onchange=function(){if(sel.value){set(sel.value);render()}};row.appendChild(sel);box.appendChild(row);}
+box.hidden=false}
+render()})();`;
+const MY_SIGN_BTN_JS = `(function(){var K='zs-sign',b=document.querySelector('.my-sign-btn');if(!b)return;
+function get(){try{return localStorage.getItem(K)}catch(e){return null}}
+function draw(){var on=get()===b.getAttribute('data-sign');b.textContent=on?'★ Το ζώδιό μου':'☆ Αυτό είναι το ζώδιό μου';b.setAttribute('aria-pressed',on?'true':'false')}
+b.hidden=false;draw();b.addEventListener('click',function(){try{if(get()===b.getAttribute('data-sign'))localStorage.removeItem(K);else localStorage.setItem(K,b.getAttribute('data-sign'))}catch(e){}draw()})})();`;
+
 let HAS_PROFILES = false;
 export const setProfilesAvailable = (v) => { HAS_PROFILES = v; };
 const fmtWhen = (d) => `${fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })}, ${fmtTime(d)}`;
@@ -143,7 +163,7 @@ export function homePage(sky, skyTomorrow) {
     const h = horoscopeFor(i, sky);
     // Μία πρόταση της ημέρας σε κάθε κάρτα: η αρχική έχει έτσι πραγματικό κείμενο για το «ζώδια σήμερα»
     const line = h.paras[0].split(/(?<=[.!;])\s/)[0].trim();
-    return `<a class="sign-card el-${s.element}" href="${signLink(root, s)}">${glyph(s.symbol)}<strong>${s.name}</strong><small>${s.dates}</small><span></span>${ratingsHtml(h.ratings)}<p class="card-line">${esc(line)}</p></a>`;
+    return `<a class="sign-card el-${s.element}" data-sign="${s.slug}" href="${signLink(root, s)}">${glyph(s.symbol)}<strong>${s.name}</strong><small>${s.dates}</small><span></span>${ratingsHtml(h.ratings)}<p class="card-line">${esc(line)}</p></a>`;
   }).join('');
   const content = `
 <section class="split night">
@@ -170,8 +190,10 @@ ${adSlot()}
 <section class="stack-lg">
   <div class="stack"><h2 id="zodia">Διάλεξε το ζώδιό σου</h2><p class="muted">Διάλεξε το ζώδιό σου για την πρόβλεψη της ημέρας και της αυριανής. Νέο: <a href="zodia-${FEATURED_YEAR}/index.html">οι ετήσιες προβλέψεις για το ${FEATURED_YEAR}</a>.</p>
   <p class="chips"><a class="chip" href="zodia-simera/${sky.iso}/index.html">Όλα τα ζώδια σε μία σελίδα</a><a class="chip" href="zodia-avrio/index.html">Ζώδια αύριο ${dm(skyTomorrow.iso)}</a><a class="chip" href="taro/index.html">Ταρώ ημέρας</a><a class="chip" href="zodia-simera/index.html">Αρχείο</a></p></div>
+  <div id="my-sign" class="my-sign" aria-live="polite" hidden></div>
   <div class="signs">${cards}</div>
 </section>
+<script>${MY_SIGN_HOME_JS}</script>
 <section class="stack"><h2>Εργαλεία και προβλέψεις</h2><div class="chips">${[
     ['ti-zodio-eimai', 'Τι ζώδιο είμαι;'], ['oroskopos', 'Ο ωροσκόπος μου'], ['selinako-zodio', 'Σεληνιακό ζώδιο'], ['afroditi-zodio', 'Αφροδίτη'], ['aris-zodio', 'Άρης'], ['xartis', 'Γενέθλιος χάρτης'], ['synastria', 'Συναστρία και Χάρτης Σχέσης'],
     [`zodia-${FEATURED_YEAR}`, `Ζώδια ${FEATURED_YEAR}`], ['evdomadiaia', 'Εβδομαδιαίες προβλέψεις'], ['miniaia', 'Μηνιαίες προβλέψεις'],
@@ -217,7 +239,8 @@ export function signPage(i, sky, skyTomorrow) {
   const trail = [['Ζώδια Σήμερα', 'index.html'], [`${s.name} σήμερα`, path]];
   const content = `
 ${crumbs(trail, root)}
-<section class="hero-sign el-${s.element}">${glyph(s.symbol)}<h1>${s.name} σήμερα</h1><p class="muted">${s.dates} · ${ELEMENTS[s.element].name} · ${MODALITIES[s.modality].name} · Κυβερνήτης: ${BODY_NAMES[s.ruler].short}</p></section>
+<section class="hero-sign el-${s.element}">${glyph(s.symbol)}<h1>${s.name} σήμερα</h1><p class="muted">${s.dates} · ${ELEMENTS[s.element].name} · ${MODALITIES[s.modality].name} · Κυβερνήτης: ${BODY_NAMES[s.ruler].short}</p><p><button type="button" class="btn-ghost my-sign-btn" data-sign="${s.slug}" aria-pressed="false" hidden>☆ Αυτό είναι το ζώδιό μου</button></p></section>
+<script>${MY_SIGN_BTN_JS}</script>
 <nav class="chips" aria-label="Προβλέψεις ${s.gen}"><a class="chip" href="#simera">Σήμερα</a><a class="chip" href="#avrio">Αύριο</a><a class="chip" href="#xaraktiristika">Χαρακτηριστικά</a><a class="chip" href="${root}zodia/${s.slug}/evdomada/index.html">Εβδομάδα</a><a class="chip" href="${root}zodia/${s.slug}/minas/index.html">Μήνας</a><a class="chip" href="${root}zodia-${FEATURED_YEAR}/${s.slug}/index.html">${FEATURED_YEAR}</a></nav>
 ${day(today, 'Σήμερα', sky.iso)}
 ${adSlot()}
@@ -719,7 +742,7 @@ export function privacyPage() {
 <h2>Υπεύθυνος επεξεργασίας</h2>
 <p>${esc(c.name)}, ${esc(c.address)}. Email: <strong>${esc(c.email)}</strong></p>
 <h2>Στοιχεία γέννησης</h2>
-<p>Ο γενέθλιος χάρτης, το προσωπικό ωροσκόπιο και η συναστρία υπολογίζονται μέσα στον browser σου. Η ημερομηνία και η ώρα γέννησης που συμπληρώνεις δεν στέλνονται σε κανέναν server και δεν τις βλέπουμε. Για να βρεθούν οι συντεταγμένες ενός τόπου που δεν υπάρχει στη λίστα πόλεων του site, μόνο το όνομα του τόπου που γράφεις αναζητείται στη δωρεάν υπηρεσία Open-Meteo Geocoding (open-meteo.com), χωρίς κανένα άλλο στοιχείο. Αν επιλέξεις «Θυμήσου τα στοιχεία μου», αποθηκεύονται μόνο στη συσκευή σου (στη μνήμη του browser) και μπορείς να τα σβήσεις όποτε θέλεις, ξετσεκάροντας την επιλογή ή διαγράφοντας τα δεδομένα του site από τον browser. Τα στοιχεία του δεύτερου προσώπου στη συναστρία δεν αποθηκεύονται ποτέ.</p>
+<p>Ο γενέθλιος χάρτης, το προσωπικό ωροσκόπιο και η συναστρία υπολογίζονται μέσα στον browser σου. Η ημερομηνία και η ώρα γέννησης που συμπληρώνεις δεν στέλνονται σε κανέναν server και δεν τις βλέπουμε. Για να βρεθούν οι συντεταγμένες ενός τόπου που δεν υπάρχει στη λίστα πόλεων του site, μόνο το όνομα του τόπου που γράφεις αναζητείται στη δωρεάν υπηρεσία Open-Meteo Geocoding (open-meteo.com), χωρίς κανένα άλλο στοιχείο. Αν επιλέξεις «Θυμήσου τα στοιχεία μου», αποθηκεύονται μόνο στη συσκευή σου (στη μνήμη του browser) και μπορείς να τα σβήσεις όποτε θέλεις, ξετσεκάροντας την επιλογή ή διαγράφοντας τα δεδομένα του site από τον browser. Το ίδιο ισχύει για το «Το ζώδιό μου»: το ζώδιο που διαλέγεις φυλάσσεται μόνο στον browser σου, για να το δείχνει πρώτο η αρχική σελίδα. Τα στοιχεία του δεύτερου προσώπου στη συναστρία δεν αποθηκεύονται ποτέ.</p>
 ${config.newsletterAction ? `<h2>Newsletter</h2>
 <p>Αν γραφτείς στο newsletter, το email σου και το ζώδιο που διαλέγεις αποθηκεύονται στην υπηρεσία MailerLite (MailerLite Limited, Ιρλανδία), που στέλνει για λογαριασμό μας την ημερήσια πρόβλεψη. Νομική βάση είναι η συγκατάθεσή σου, την οποία μπορείς να ανακαλέσεις οποτεδήποτε με τον σύνδεσμο διαγραφής σε κάθε email.</p>` : ''}
 <h2>Google Analytics</h2>
