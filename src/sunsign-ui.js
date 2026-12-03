@@ -10,8 +10,15 @@ export function startSunSignPage(root, year) {
   const card = (k, extra = '') => {
     const s = SIGNS[k];
     return `<div class="panel stack el-${s.element}"><p class="eyebrow">Το ζώδιό σου</p><h2>${g(s.symbol)} ${s.name}</h2><p class="muted">${s.dates}</p><p>${s.intro.split('. ').slice(0, 2).join('. ')}.</p>${extra}
-<div class="chips"><a class="chip" href="${root}zodia/${s.slug}/index.html">${s.name} σήμερα</a><a class="chip" href="${root}zodia/${s.slug}/evdomada/index.html">Η εβδομάδα</a><a class="chip" href="${root}zodia-${year}/${s.slug}/index.html">${s.name} ${year}</a><a class="chip" href="${root}zodia/${s.slug}/erotas/index.html">Στον έρωτα</a></div></div>`;
+<div class="chips"><a class="chip" href="${root}zodia/${s.slug}/index.html">${s.name} σήμερα</a><a class="chip" href="${root}zodia/${s.slug}/evdomada/index.html">Η εβδομάδα</a><a class="chip" href="${root}zodia-${year}/${s.slug}/index.html">${s.name} ${year}</a><a class="chip" href="${root}zodia/${s.slug}/erotas/index.html">Στον έρωτα</a></div><p><button type="button" class="btn-ghost" data-mysign="${s.slug}">☆ Αυτό είναι το ζώδιό μου</button></p></div>`;
   };
+  // «Το ζώδιό μου»: αποθήκευση μόνο στον browser, για να το δείχνει πρώτο η αρχική
+  $('ss-result').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-mysign]');
+    if (!b) return;
+    try { localStorage.setItem('zs-sign', b.dataset.mysign); } catch (e) { /* αποκλεισμένη αποθήκευση */ }
+    $('ss-result').querySelectorAll('[data-mysign]').forEach((x) => { x.textContent = x === b ? '★ Το ζώδιό μου' : '☆ Αυτό είναι το ζώδιό μου'; });
+  });
   $('ss-form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     const date = $('ss-date').value, time = $('ss-time').value, tz = $('ss-tz').value;
