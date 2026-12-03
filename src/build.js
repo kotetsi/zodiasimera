@@ -57,6 +57,7 @@ const pages = [
   P.ascPage(bundle(join(ROOT, 'src'), 'asc-ui.js', `__m['asc-ui'].startAscPage('../', ${featuredYear});`)),
   P.sunSignPage(bundle(join(ROOT, 'src'), 'sunsign-ui.js', `__m['sunsign-ui'].startSunSignPage('../', ${featuredYear});`)),
   P.synastryPage(bundle(join(ROOT, 'src'), 'synastry-ui.js', "__m['synastry-ui'].startSynastryPage('../');")),
+  ...['moon', 'venus', 'mars'].map((b) => P.planetSignPage(b, bundle(join(ROOT, 'src'), 'planet-sign-ui.js', `__m['planet-sign-ui'].startPlanetSignPage('../', '${b}');`))),
 ];
 for (let i = 0; i < 12; i++) for (let j = i; j < 12; j++) pages.push(P.compatPairPage(i, j));
 if (PROFILES) pages.push(...P.profilePages(PROFILES));

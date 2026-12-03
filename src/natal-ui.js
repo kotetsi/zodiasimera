@@ -40,7 +40,9 @@ export function startNatalPage(root) {
 
     const readings = ch.bodies.filter((b) => b.body !== 'sun' && b.body !== 'moon').map((b) => {
       const signIn = SIGNS[b.sign].inSign;
-      const signLine = NT.PLANET_IN_SIGN[b.body] ? `${NT.PLANET_IN_SIGN[b.body]} ${NT.SIGN_STYLE[b.sign]}.` : NT.GENERATIONAL[b.body](signIn);
+      // Αφροδίτη και Άρης έχουν δικά τους κείμενα ανά ζώδιο (ίδια με τις σελίδες /afroditi-zodio/ και /aris-zodio/)
+      const own = { venus: NT.VENUS_SIGN, mars: NT.MARS_SIGN }[b.body];
+      const signLine = own ? own[b.sign] : NT.PLANET_IN_SIGN[b.body] ? `${NT.PLANET_IN_SIGN[b.body]} ${NT.SIGN_STYLE[b.sign]}.` : NT.GENERATIONAL[b.body](signIn);
       const houseLine = b.house ? ` ${NT.PLANET_IN_HOUSE[b.body]} ${HOUSE_AREA[b.house - 1]}.` : '';
       const retro = b.retro ? ` ${cap(BODY_NAMES[b.body].nom)} ήταν ${fem(b.body) ? 'ανάδρομη' : 'ανάδρομος'} όταν γεννήθηκες, κάτι που στρέφει αυτή την ενέργεια περισσότερο προς τα μέσα.` : '';
       return `<div class="stack"><h3>${g(BODY_NAMES[b.body].glyph)} ${cap(BODY_NAMES[b.body].nom)} ${signIn}${b.house ? `, ${b.house}ος οίκος` : ''}</h3><p>${esc(signLine + houseLine + retro)}</p></div>`;
