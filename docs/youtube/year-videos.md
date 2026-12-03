@@ -20,7 +20,7 @@ node scripts/year-video.mjs 2027 long <φάκελος>           # οριζόν�
 | 2 | tavros | 2026-11-30 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/DgXQjsuBaIj/ · Facebook: το Reel κολλάει στο ανέβασμα) | https://youtube.com/shorts/t0PPyqaNwGc |
 | 3 | didymoi | 2026-12-01 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/DgZzin2xIcL/, Facebook Reel https://www.facebook.com/reel/1865000541180139/ μέσω Business Suite) | https://youtube.com/shorts/wa02wOvvAHA |
 | 4 | karkinos | 2026-12-02 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/DgcZsPeycAA/, Facebook Reel https://www.facebook.com/reel/1708947277313009/ μέσω Business Suite) | https://youtube.com/shorts/T0OhSirkSXM |
-| 5 | leon | | |
+| 5 | leon | 2026-12-03 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/Dge95iZuGig/, Facebook Reel https://www.facebook.com/reel/1454716966328878/ μέσω Business Suite) | https://youtube.com/shorts/TU09yVgtTNE |
 | 6 | parthenos | | |
 | 7 | zygos | | |
 | 8 | skorpios | | |
