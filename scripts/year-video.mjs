@@ -127,7 +127,7 @@ async function render(frames, out, { xfade }) {
     writeFileSync(file, f.html);
     await page.goto(pathToFileURL(file).href);
     await page.evaluate(() => document.fonts.ready);
-    await page.evaluate((mr) => { for (const el of document.querySelectorAll('.big')) { let fs = parseFloat(getComputedStyle(el).fontSize); while (el.getBoundingClientRect().right > mr && fs > 60) { fs -= 2; el.style.fontSize = fs + 'px'; } } }, maxRight);
+    await page.evaluate((mr) => { for (const el of document.querySelectorAll('.big')) { let fs = parseFloat(getComputedStyle(el).fontSize); const right = () => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().right; }; while (right() > mr && fs > 60) { fs -= 2; el.style.fontSize = fs + 'px'; } } }, maxRight);
     // Αν το κείμενο ξεχειλίζει κάθετα, μίκρυνε τις παραγράφους
     await page.evaluate(() => { const w = document.querySelector('.wrap'); let n = 0; while (w.scrollHeight > w.clientHeight + 2 && n++ < 20) for (const el of w.querySelectorAll('.p,.care div,.chip')) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * 0.95) + 'px'; });
     await page.screenshot({ path: join(TMP, `f${k}.png`) });
