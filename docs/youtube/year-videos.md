@@ -24,7 +24,7 @@ node scripts/year-video.mjs 2027 long <φάκελος>           # οριζόν�
 | 6 | parthenos | 2026-12-04 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/Dghk07RunQ1/, Facebook Reel https://www.facebook.com/reel/2946278252419775/ μέσω Business Suite) | https://youtube.com/shorts/B0R5nMxuwR8 |
 | 7 | zygos | 2026-12-05 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/DgkHiJ9sFrM/, Facebook Reel https://www.facebook.com/reel/1685418913366722/ μέσω Business Suite) | https://youtube.com/shorts/k-plNctyeOg |
 | 8 | skorpios | 2026-12-06 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/DgmrToxuFTQ/, Facebook Reel https://www.facebook.com/reel/2103727513678436/ μέσω Business Suite) | https://youtube.com/shorts/bCEFKhBeZ-c |
-| 9 | toxotis | | |
+| 9 | toxotis | 2026-12-07 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/DgpRYy2uWal/, Facebook Reel https://www.facebook.com/reel/1681462440369092/ μέσω Business Suite) | https://youtube.com/shorts/Td_cjMVK8xM |
 | 10 | aigokeros | | |
 | 11 | ydrochoos | | |
 | 12 | ichthyes | | |
