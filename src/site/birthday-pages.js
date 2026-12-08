@@ -6,6 +6,8 @@ import { SIGNS, BODY_NAMES, ELEMENTS, MODALITIES } from '../content/signs.js';
 import { DISTANCE } from '../content/compatibility-texts.js';
 import { LIFE_PATH } from '../content/numerology-texts.js';
 import { athensTime } from '../horoscope.js';
+import { BLOG_POSTS } from '../content/blog-posts.js';
+import { buildDate } from './seo.js';
 import { page, esc, glyph, adSlot, ogImage, articleLd, breadcrumbLd, crumbs } from './layout.js';
 
 const MONTHS_GEN = ['Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου', 'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου', 'Δεκεμβρίου'];
@@ -77,6 +79,7 @@ ${crumbs(trail, root)}
 <section class="stack">
   <p class="lede">Αν γεννήθηκες ${onDay}, το ζώδιό σου είναι ${theName(s).split(' ')[0]} <a href="${root}zodia/${s.slug}/index.html">${s.name}</a> ${glyph(s.symbol)}, ${ELEMENTS[s.element].adj} ζώδιο με κυβερνήτη ${BODY_NAMES[s.ruler].acc}. Τα γενέθλιά σου πέφτουν την ${dayOfYear(m, d)}η ημέρα του χρόνου${m === 1 && d === 29 ? ' και έρχονται μόνο στα δίσεκτα χρόνια' : ''}.</p>
   ${cusp ? `<p class="note">${onDay[0].toUpperCase() + onDay.slice(1)} ο Ήλιος αλλάζει ζώδιο, και η ώρα της αλλαγής διαφέρει από χρονιά σε χρονιά. Συνήθως θεωρείται μέρα ${s.gen}, αλλά ανάλογα με τη χρονιά και την ώρα γέννησης μπορεί να είσαι ${cusp.name}. Βρες το σίγουρα στο <a href="${root}ti-zodio-eimai/index.html">«Τι ζώδιο είμαι;»</a>.</p>` : ''}
+  ${m === 9 && d === 14 && BLOG_POSTS.some((p) => p.slug === 'ofiouxos-13o-zodio' && p.date <= buildDate) ? `<p class="note"><strong>Ψάχνεις το «14ο ζώδιο»;</strong> Η 14η Οκτωβρίου δεν έχει σχέση με αυτό. Το «14ο ζώδιο» και ο Οφιούχος, που λένε ότι είναι το 13ο, εξηγούνται εδώ: <a href="${root}blog/ofiouxos-13o-zodio/index.html">13ο και 14ο ζώδιο: τι ισχύει για τον Οφιούχο</a>.</p>` : ''}
 </section>
 <section class="split">
   <div class="panel stack el-${s.element}">
