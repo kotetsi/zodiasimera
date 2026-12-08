@@ -90,7 +90,7 @@ rows.forEach(({ s, h, luck }) => {
   const sent = h.paras[0].split(/(?<=[.!;])\s/);
   const text = sent[0].length < 90 && sent[1] ? `${sent[0]} ${sent[1]}` : sent[0];
   lines.push(`${s.symbol} ${s.name} (τύχη ${luck.percent}%): ${text}`);
-  frames.push({ dur: 5.5, html: doc(`<div class="wrap">
+  frames.push({ dur: 5.3, html: doc(`<div class="wrap">
 <div style="display:flex;align-items:center;gap:50px"><div class="sym" style="background:${soft};border-color:${c};color:${c}">${s.symbol}${VS}</div>
 <div><div class="big" style="font-size:124px;white-space:nowrap">${esc(s.name)}</div><div class="dates" style="margin-top:16px">${esc(s.dates)}</div></div></div>
 <div class="luck">Τύχη ημέρας <span class="hl">${luck.percent}%</span></div>
@@ -103,6 +103,13 @@ rows.forEach(({ s, h, luck }) => {
 <div class="sym" style="width:380px;height:380px;font-size:240px;background:${soft};border-color:${c};color:${c}">${best.s.symbol}${VS}</div>
 <div class="big">${esc(best.s.name)}</div><div class="luck" style="font-size:64px">Τύχη <span class="hl">${best.luck.percent}%</span></div></div>`) });
 }
+// Αφορμή για επίσκεψη στο site (Νίκος, 8/12/2026): ο τυχερός αριθμός και το χρώμα κάθε ζωδίου υπάρχουν μόνο στο site,
+// όχι στο βίντεο. Τα καρέ των ζωδίων κόντυναν 5,5″ → 5,3″ ώστε η διάρκεια και το μέγεθος να μένουν ίδια.
+frames.push({ dur: 3.5, html: doc(`<div class="wrap" style="gap:56px"><div class="kick">Πριν φύγεις</div>
+<div class="q" style="font-size:96px">Ο τυχερός σου <span class="hl">αριθμός</span> και το τυχερό σου <span class="hl">χρώμα</span> για σήμερα;</div>
+<div style="display:flex;gap:40px">${['?', '?'].map((x, k) => `<div class="sym" style="width:230px;height:230px;font-family:D;font-size:150px;background:${k ? '#ffd16622' : '#ffffff14'};border-color:#ffd166;color:#ffd166">${x}</div>`).join('')}</div>
+<div class="p" style="font-size:62px;font-weight:700">Είναι στο <span class="hl">zodiasimera.com</span></div>
+<div class="p" style="font-size:46px">Πάτα το ζώδιό σου ✨</div></div>`) });
 // Ερώτηση για σχόλια (διάδραση): προσωπική, απαντιέται με μία λέξη, αριθμό ή emoji, και αλλάζει κάθε μέρα.
 // Ο Νίκος (2/12/2026): το Reel «Ζώδια 2027» με ερώτηση προς τον αναγνώστη έφερε 163 likes και πολλές απαντήσεις.
 // [ερώτηση στο καρέ (HTML), ίδια ερώτηση σε απλό κείμενο για λεζάντες]
@@ -118,7 +125,7 @@ const QUESTIONS = [
 const dayNum = Math.round((Date.UTC(...iso.split('-').map((v, k) => (k === 1 ? v - 1 : +v))) - Date.UTC(2026, 0, 1)) / 864e5);
 const [qHtml, question] = QUESTIONS[((dayNum % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
 // Τελευταίο καρέ: η ερώτηση μεγάλη, με τα 12 σύμβολα όπως στο πρώτο καρέ, για να δένει η επανάληψη
-frames.push({ dur: 5, html: doc(`<div class="wrap" style="gap:44px"><div class="q" style="font-size:88px">${qHtml}</div>${symGrid()}<div class="p" style="font-size:58px;font-weight:700">Γράψ' το <span class="hl">στα σχόλια</span> 👇</div><div class="p" style="font-size:44px">Όλη η πρόβλεψη στο <b class="hl">zodiasimera.com</b></div></div>`) });
+frames.push({ dur: 5, html: doc(`<div class="wrap" style="gap:44px"><div class="q" style="font-size:88px">${qHtml}</div>${symGrid()}<div class="p" style="font-size:58px;font-weight:700">Γράψ' το <span class="hl">στα σχόλια</span> 👇</div><div class="p" style="font-size:44px">Τυχερός αριθμός και χρώμα: <b class="hl">zodiasimera.com</b></div></div>`) });
 
 // Καρέ με Chrome
 const { chromium } = loadPlaywright();
@@ -160,7 +167,8 @@ const [y, mo, d] = iso.split('-').map(Number);
 const MONTHS = ['Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου', 'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου', 'Δεκεμβρίου'];
 const meta = {
   title: `Ζώδια σήμερα ${d} ${MONTHS[mo - 1]} ${y} ✨ Προβλέψεις για τα 12 ζώδια #shorts`,
-  description: `Τα ζώδια σήμερα, ${fmtIsoLong(iso)}: έρωτας, δουλειά και διάθεση για τα 12 ζώδια. ${moonLine}.\n\nΟλόκληρη η πρόβλεψη για το ζώδιό σου: https://zodiasimera.com/\n\n${lines.join('\n')}\n\n⭐ Το πιο τυχερό ζώδιο σήμερα: ${best.s.name} (${best.luck.percent}%).\n\n💬 ${question}\n\nΟι προβλέψεις υπολογίζονται από τις πραγματικές θέσεις των πλανητών και είναι για ψυχαγωγικούς σκοπούς.\n\n#ζώδια #ζωδιασημερα #ωροσκόπιο #αστρολογία #shorts`,
+  description: `Τα ζώδια σήμερα, ${fmtIsoLong(iso)}: έρωτας, δουλειά και διάθεση για τα 12 ζώδια. ${moonLine}.\n\nΟ τυχερός σου αριθμός, το τυχερό σου χρώμα και ολόκληρη η πρόβλεψη: https://zodiasimera.com/\n\n${lines.join('\n')}\n\n⭐ Το πιο τυχερό ζώδιο σήμερα: ${best.s.name} (${best.luck.percent}%).\n\n💬 ${question}\n\nΟι προβλέψεις υπολογίζονται από τις πραγματικές θέσεις των πλανητών και είναι για ψυχαγωγικούς σκοπούς.\n\n#ζώδια #ζωδιασημερα #ωροσκόπιο #αστρολογία #shorts`,
+  cta: 'Ο τυχερός σου αριθμός και το χρώμα σου για σήμερα: zodiasimera.com', // γραμμή για τις λεζάντες (από 8/12/2026)
   question, // η ερώτηση της ημέρας για τις λεζάντες (Facebook, Instagram)
   best: `${best.s.name} ${best.luck.percent}%`,
   tags: ['ζώδια', 'ζώδια σήμερα', 'ωροσκόπιο', 'αστρολογία', 'προβλέψεις ζωδίων', 'zodia simera'],
