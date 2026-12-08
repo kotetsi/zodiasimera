@@ -9,6 +9,7 @@ import config from '../config.js';
 import { page, esc, glyph, adSlot, FEATURED_YEAR, newsletterBox, ogImage, articleLd, breadcrumbLd, crumbs, ORG_LD, followBox } from './layout.js';
 import { luckFor, luckHtml } from './luck.js';
 import { latestPostsHtml } from './blog-pages.js';
+import { dailyEditorial, firstSentence } from './daily-editorial.js';
 import { signBirthdays, bdayPath } from './birthday-pages.js';
 import { fmtDeg, wheelSvg as drawWheel } from '../chart-svg.js';
 
@@ -162,7 +163,8 @@ export function homePage(sky, skyTomorrow) {
   const cards = SIGNS.map((s, i) => {
     const h = horoscopeFor(i, sky);
     // Μία πρόταση της ημέρας σε κάθε κάρτα: η αρχική έχει έτσι πραγματικό κείμενο για το «ζώδια σήμερα»
-    const line = h.paras[0].split(/(?<=[.!;])\s/)[0].trim();
+    const ed = dailyEditorial(sky.iso, s.slug);
+    const line = ed ? firstSentence(ed.general[0]) : h.paras[0].split(/(?<=[.!;])\s/)[0].trim();
     return `<a class="sign-card el-${s.element}" data-sign="${s.slug}" href="${signLink(root, s)}">${glyph(s.symbol)}<strong>${s.name}</strong><small>${s.dates}</small><span></span>${ratingsHtml(h.ratings)}<p class="card-line">${esc(line)}</p></a>`;
   }).join('');
   const content = `
@@ -227,24 +229,41 @@ export function signPage(i, sky, skyTomorrow) {
   const toTomorrow = (t) => t.replaceAll('Σήμερα', 'Αύριο').replaceAll('σήμερα', 'αύριο');
   tomorrow.paras = tomorrow.paras.map(toTomorrow);
   tomorrow.advice = toTomorrow(tomorrow.advice);
-  const day = (h, label, iso) => `
+  const edToday = dailyEditorial(sky.iso, s.slug);
+  const edTomorrow = dailyEditorial(skyTomorrow.iso, s.slug);
+  // Γραμμένο κείμενο της ημέρας (αν υπάρχει) σε τρεις ενότητες· αλλιώς τα αυτόματα κείμενα
+  const reading = (h, ed, when) => ed
+    ? `<div class="reading"><h3>Γενικά</h3>${ed.general.map((p) => `<p>${esc(p)}</p>`).join('')}
+<h3>${s.name} ${when} στα αισθηματικά</h3><p>${esc(ed.love)}</p>
+<h3>${s.name} ${when} στα επαγγελματικά και οικονομικά</h3><p>${esc(ed.work)}</p></div>`
+    : `<div class="reading">${h.paras.map((p) => `<p>${esc(p)}</p>`).join('')}<p class="advice">${esc(h.advice)}</p></div>`;
+  const day = (h, label, iso, ed) => `
 <article class="panel stack-lg" id="${label === 'Σήμερα' ? 'simera' : 'avrio'}">
   <div class="day-head"><h2>${label}</h2><span class="muted">${esc(fmtIsoLong(iso))}</span></div>
   ${ratingsHtml(h.ratings)}
-  <div class="reading">${h.paras.map((p) => `<p>${esc(p)}</p>`).join('')}<p class="advice">${esc(h.advice)}</p></div>
+  ${reading(h, ed, label === 'Σήμερα' ? 'σήμερα' : 'αύριο')}
   ${luckHtml(luckFor(i, iso, h.ratings))}
 </article>`;
+  // «Σήμερα με κάθε ζώδιο»: συμβατότητα των ζωδίων στην αγάπη + η σημερινή βαθμολογία αγάπης του άλλου ζωδίου
+  const withScore = SIGNS.map((o, j) => ({ j, v: compatScores(i, j).love + horoscopeFor(j, sky).ratings.love * 0.8 })).filter((x) => x.j !== i)
+    .sort((a, b) => b.v - a.v || a.j - b.j);
+  const chip = ({ j }) => `<a class="chip" href="${root}symvatotita/${pairSlug(i, j)}/index.html">${glyph(SIGNS[j].symbol)} ${SIGNS[j].name}</a>`;
+  const withToday = `<section class="stack" id="me-kathe-zodio"><h2>${s.name} σήμερα με κάθε ζώδιο</h2>
+<p><strong>Ταιριάζεις πιο εύκολα σήμερα με:</strong></p><div class="chips">${withScore.slice(0, 3).map(chip).join('')}</div>
+<p><strong>Θέλει λίγη υπομονή σήμερα με:</strong></p><div class="chips">${withScore.slice(-2).map(chip).join('')}</div>
+<p class="muted" style="font-size:.85rem">Από τη συμβατότητα των ζωδίων στην αγάπη και τη σημερινή διάθεση κάθε ζωδίου στον έρωτα. Πάτα ένα ζώδιο για την πλήρη ανάλυση.</p></section>`;
   const others = SIGNS.map((o, j) => `<a class="chip" href="${root}symvatotita/${pairSlug(i, j)}/index.html">${glyph(o.symbol)} ${o.name}</a>`).join('');
   const products = (config.products[s.slug] || []);
   const trail = [['Ζώδια Σήμερα', 'index.html'], [`${s.name} σήμερα`, path]];
   const content = `
 ${crumbs(trail, root)}
-<section class="hero-sign el-${s.element}">${glyph(s.symbol)}<h1>${s.name} σήμερα</h1><p class="muted">${s.dates} · ${ELEMENTS[s.element].name} · ${MODALITIES[s.modality].name} · Κυβερνήτης: ${BODY_NAMES[s.ruler].short}</p><p><button type="button" class="btn-ghost my-sign-btn" data-sign="${s.slug}" aria-pressed="false" hidden>☆ Αυτό είναι το ζώδιό μου</button></p></section>
+<section class="hero-sign el-${s.element}">${glyph(s.symbol)}<h1>${s.name} σήμερα <span class="h1-date">${dm(sky.iso)}</span></h1><p class="muted">${s.dates} · ${ELEMENTS[s.element].name} · ${MODALITIES[s.modality].name} · Κυβερνήτης: ${BODY_NAMES[s.ruler].short}</p><p><button type="button" class="btn-ghost my-sign-btn" data-sign="${s.slug}" aria-pressed="false" hidden>☆ Αυτό είναι το ζώδιό μου</button></p></section>
 <script>${MY_SIGN_BTN_JS}</script>
-<nav class="chips" aria-label="Προβλέψεις ${s.gen}"><a class="chip" href="#simera">Σήμερα</a><a class="chip" href="#avrio">Αύριο</a><a class="chip" href="#xaraktiristika">Χαρακτηριστικά</a><a class="chip" href="${root}zodia/${s.slug}/evdomada/index.html">Εβδομάδα</a><a class="chip" href="${root}zodia/${s.slug}/minas/index.html">Μήνας</a><a class="chip" href="${root}zodia-${FEATURED_YEAR}/${s.slug}/index.html">${FEATURED_YEAR}</a></nav>
-${day(today, 'Σήμερα', sky.iso)}
+<nav class="chips" aria-label="Προβλέψεις ${s.gen}"><a class="chip" href="#simera">Σήμερα</a><a class="chip" href="#me-kathe-zodio">Με κάθε ζώδιο</a><a class="chip" href="#avrio">Αύριο</a><a class="chip" href="#xaraktiristika">Χαρακτηριστικά</a><a class="chip" href="${root}zodia/${s.slug}/evdomada/index.html">Εβδομάδα</a><a class="chip" href="${root}zodia/${s.slug}/minas/index.html">Μήνας</a><a class="chip" href="${root}zodia-${FEATURED_YEAR}/${s.slug}/index.html">${FEATURED_YEAR}</a></nav>
+${day(today, 'Σήμερα', sky.iso, edToday)}
+${withToday}
 ${adSlot()}
-${day(tomorrow, 'Αύριο', skyTomorrow.iso)}
+${day(tomorrow, 'Αύριο', skyTomorrow.iso, edTomorrow)}
 <p class="chips"><a class="chip" href="${root}zodia-simera/${sky.iso}/index.html">Όλα τα ζώδια σήμερα ${dm(sky.iso)}</a><a class="chip" href="${root}zodia-avrio/index.html">Ζώδια αύριο</a><a class="chip" href="${root}taro/index.html">Ταρώ ημέρας</a><a class="chip" href="${root}zodia-simera/index.html">Αρχείο προβλέψεων</a></p>
 <section class="stack-lg">
   <h2 id="xaraktiristika">Ο χαρακτήρας ${s.gen}</h2>
@@ -269,7 +288,7 @@ ${newsletterBox(s.slug)}
   <h2>Συμβατότητα ${s.gen}</h2>
   <div class="chips">${others}</div>
 </section>`;
-  const first = today.paras[0].split('. ')[0];
+  const first = edToday ? firstSentence(edToday.general[0]).replace(/[.!;]$/, '') : today.paras[0].split('. ')[0];
   const title = `${s.name} σήμερα ${dm(sky.iso)}: ημερήσια πρόβλεψη`;
   const description = `${s.name} σήμερα, ${fmtIsoLong(sky.iso)}: ${first}.`;
   const image = ogImage(s.slug);

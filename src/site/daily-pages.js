@@ -6,6 +6,7 @@ import { SIGNS, BODY_NAMES, PHASE_NAMES } from '../content/signs.js';
 import { horoscopeFor, fmtTime, fmtDate, fmtIsoLong, athensTime, addDays } from '../horoscope.js';
 import { page, esc, glyph, adSlot, ogImage, articleLd, breadcrumbLd, crumbs, followBox } from './layout.js';
 import { luckFor, luckHtml } from './luck.js';
+import { dailyEditorial, firstSentence } from './daily-editorial.js';
 
 const cap = (x) => x[0].toUpperCase() + x.slice(1);
 const dm = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d}/${m}`; };
@@ -65,7 +66,9 @@ export function archiveDayPage(sky, { first, last, asOf = sky.iso }) {
     return `<article class="panel stack el-${s.element}" id="${s.slug}">
   <div class="day-head"><h2>${glyph(s.symbol)} ${s.name}</h2><span class="muted">${s.dates}</span></div>
   ${ratingsHtml(h.ratings)}
-  <div class="reading">${h.paras.map((p) => `<p>${esc(p)}</p>`).join('')}<p class="advice">${esc(h.advice)}</p></div>
+  ${(() => { const ed = dailyEditorial(iso, s.slug); return ed
+    ? `<div class="reading">${ed.general.map((p) => `<p>${esc(p)}</p>`).join('')}<p><strong>Αισθηματικά:</strong> ${esc(ed.love)}</p><p><strong>Επαγγελματικά και οικονομικά:</strong> ${esc(ed.work)}</p></div>`
+    : `<div class="reading">${h.paras.map((p) => `<p>${esc(p)}</p>`).join('')}<p class="advice">${esc(h.advice)}</p></div>`; })()}
   ${luckHtml(luckFor(i, iso, h.ratings))}
   <p class="ev-links"><a href="${root}zodia/${s.slug}/index.html">${s.name}: η πρόβλεψη της ημέρας και της αυριανής →</a></p>
 </article>`;
@@ -144,7 +147,9 @@ export function tomorrowPage(sky, skyToday) {
     return `<article class="panel stack el-${s.element}" id="${s.slug}">
   <div class="day-head"><h2>${glyph(s.symbol)} ${s.name} αύριο</h2><span class="muted">${s.dates}</span></div>
   ${ratingsHtml(h.ratings)}${cmp}
-  <div class="reading"><p>${esc(toTomorrow(h.paras[0]))}</p><p class="advice">${esc(toTomorrow(h.advice))}</p></div>
+  ${(() => { const ed = dailyEditorial(iso, s.slug); return ed
+    ? `<div class="reading"><p>${esc(ed.general[0])}</p></div>`
+    : `<div class="reading"><p>${esc(toTomorrow(h.paras[0]))}</p><p class="advice">${esc(toTomorrow(h.advice))}</p></div>`; })()}
   ${luckHtml(luckFor(i, iso, h.ratings))}
   <p class="ev-links"><a href="${root}${dayPath(iso)}#${s.slug}">Ολόκληρη η πρόβλεψη ${s.gen} για ${dayMonth(iso)} →</a></p>
 </article>`;

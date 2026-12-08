@@ -308,6 +308,9 @@ details.faq { border-bottom: 1px solid var(--line); padding: 10px 0; }
 details.faq summary { font-weight: 600; cursor: pointer; }
 details.faq p { margin: 8px 0 0; }
 .hero-sign h1 { overflow-wrap: break-word; min-width: 0; }
+.hero-sign h1 { font-size: clamp(2rem, 8.5vw, 3.4rem); hyphens: manual; word-break: normal; }
+.hero-sign > :nth-child(n+4) { grid-column: 1 / -1; }
+.hero-sign h1 .h1-date { display: block; font-size: .55em; color: var(--muted); margin-top: .15em; }
 .export-row { display: grid; gap: 8px; justify-items: center; text-align: center; }
 .export-row .chips { justify-content: center; }
 .merch-cta { display: grid; gap: 6px; justify-items: center; }
