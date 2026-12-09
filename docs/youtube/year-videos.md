@@ -26,7 +26,7 @@ node scripts/year-video.mjs 2027 long <φάκελος>           # οριζόν�
 | 8 | skorpios | 2026-12-06 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/DgmrToxuFTQ/, Facebook Reel https://www.facebook.com/reel/2103727513678436/ μέσω Business Suite) | https://youtube.com/shorts/bCEFKhBeZ-c |
 | 9 | toxotis | 2026-12-07 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/DgpRYy2uWal/, Facebook Reel https://www.facebook.com/reel/1681462440369092/ μέσω Business Suite) | https://youtube.com/shorts/Td_cjMVK8xM |
 | 10 | aigokeros | 2026-12-08 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/Dgr19dNh1sb/, Facebook Reel μέσω Business Suite) | https://youtube.com/shorts/0Cr8ozGDnII |
-| 11 | ydrochoos | | |
+| 11 | ydrochoos | 2026-12-09 (YouTube, Instagram https://www.instagram.com/zodia_simera/reel/DgubsYASYL7/, Facebook Reel μέσω Business Suite) | https://youtube.com/shorts/MtOO_E3D-KA |
 | 12 | ichthyes | | |
 
 Για το 2028: ίδια διαδικασία από τον Νοέμβριο του 2027 (οι σελίδες /zodia-2028/ βγαίνουν από τον Οκτώβριο).
