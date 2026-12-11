@@ -24,7 +24,21 @@ export default {
   merchUrl: '',
   // Δημόσια σελίδα συλλογής και εγκεκριμένα προϊόντα στο SellYourMerch.
   merchStoreUrl: '',
-  merchProducts: {},
+  // Εγκρίθηκαν στις 11/12/2026 (μαύρα μπλουζάκια, 19,90€).
+  merchProducts: {
+    krios: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140650',
+    tavros: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140651',
+    didymoi: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140652',
+    karkinos: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140653',
+    leon: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140654',
+    parthenos: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140655',
+    zygos: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140656',
+    skorpios: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140657',
+    toxotis: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140658',
+    aigokeros: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140659',
+    ydrochoos: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140660',
+    ichthyes: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140661',
+  },
   // MailerLite: το URL της φόρμας εγγραφής (π.χ. 'https://assets.mailerlite.com/jsonp/123/forms/456/subscribe'). Κενό = δεν εμφανίζεται.
   newsletterAction: '',
   // Κανάλια και σελίδες του site. Ό,τι μένει κενό δεν εμφανίζεται. Το telegram ορίζει και πού αναρτά το scripts/messengers.mjs.
