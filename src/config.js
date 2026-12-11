@@ -40,6 +40,12 @@ export default {
     ydrochoos: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990482_5193-1000x1000h.jpg',
     ichthyes: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990503_6639-1000x1000h.jpg',
   },
+  // Φούτερ, καπέλα και τσάντες tote στο sellyourmerch (εγκρίθηκαν 11/12/2026). [product_id, κωδικός φωτογραφίας mockup_<κωδικός>-1000x1000h.jpg]
+  merchMore: {
+    hoodie: { title: 'Φούτερ', alt: 'μαύρο φούτερ', button: 'Δες το φούτερ', items: {"krios":[140663,"1796993552_1001"],"tavros":[140665,"1796993664_3601"],"didymoi":[140666,"1796993669_1292"],"karkinos":[140667,"1796993674_2634"],"leon":[140668,"1796993678_1496"],"parthenos":[140669,"1796993684_2130"],"zygos":[140670,"1796993689_5755"],"skorpios":[140671,"1796993695_7410"],"toxotis":[140672,"1796993700_8962"],"aigokeros":[140673,"1796993705_9954"],"ydrochoos":[140674,"1796993709_7557"],"ichthyes":[140675,"1796993715_9514"]} },
+    cap: { title: 'Καπέλα', alt: 'λευκό καπέλο', button: 'Δες το καπέλο', items: {"krios":[140662,"1796993482_8145"],"tavros":[140676,"1796993746_2829"],"didymoi":[140677,"1796993750_7442"],"karkinos":[140678,"1796993753_1569"],"leon":[140679,"1796993757_4728"],"parthenos":[140680,"1796993760_9847"],"zygos":[140681,"1796993763_4327"],"skorpios":[140682,"1796993766_5402"],"toxotis":[140683,"1796993770_5252"],"aigokeros":[140684,"1796993773_4141"],"ydrochoos":[140685,"1796993776_5586"],"ichthyes":[140686,"1796993780_5297"]} },
+    bag: { title: 'Τσάντες tote', alt: 'μπεζ τσάντα tote', button: 'Δες την τσάντα', items: {"krios":[140664,"1796993605_7753"],"tavros":[140687,"1796993829_1529"],"didymoi":[140688,"1796993833_5245"],"karkinos":[140689,"1796993837_6651"],"leon":[140690,"1796993841_3571"],"parthenos":[140691,"1796993845_5102"],"zygos":[140692,"1796993849_2354"],"skorpios":[140693,"1796993853_8575"],"toxotis":[140694,"1796993857_8145"],"aigokeros":[140695,"1796993860_1559"],"ydrochoos":[140696,"1796993865_6765"],"ichthyes":[140697,"1796993869_5170"]} },
+  },
   merchProducts: {
     krios: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140650',
     tavros: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140651',

@@ -71,7 +71,7 @@ nav.main { align-items: flex-start; }
 .merch-card { overflow: hidden; padding: 0; display: flex; flex-direction: column; }
 .merch-card img { display: block; width: 100%; height: auto; }
 .merch-card-copy { padding: 1rem; display: grid; gap: .55rem; }
-.merch-card-copy h2 { font-size: 1.3rem; }
+.merch-card-copy h3 { font-size: 1.3rem; margin: 0; }
 .merch-card-copy p { margin: 0; }
 .merch-links { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
 .nav-group summary:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
@@ -341,6 +341,7 @@ footer.site { border-top: 1px solid var(--line); padding-block: 20px 36px; font-
 .night .eyebrow { color: var(--sun); }
 .night .lede { color: var(--muted); }
 .night a { color: var(--ink); }
+.night .chip { background: #ffffff1f; border: 1px solid #ffffff40; }
 .prose { font-size: 1.04rem; }
 .prose ul, .prose ol { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 65ch; }
 .blog-list { gap: 16px; }

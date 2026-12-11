@@ -36,31 +36,44 @@ export function merchPage() {
     url: storefrontUrl(config.merchProducts[sign.slug]),
   }));
   const available = collection || products.some(({ url }) => url);
-  const cards = products.map(({ name, slug, url }) => `
+  const card = ({ name, slug }, img, alt, url, button, w, h) => `
     <article class="panel merch-card">
-      ${config.merchImages?.[slug]
-        ? `<img src="${esc(storefrontUrl(config.merchImages[slug]))}" alt="Μαύρο μπλουζάκι για το ζώδιο ${esc(name)}" width="1000" height="1000" loading="lazy" decoding="async">`
-        : `<img src="../merch/${slug}.webp" alt="Μαύρο μπλουζάκι για το ζώδιο ${esc(name)}" width="660" height="720" loading="lazy" decoding="async">`}
+      <img src="${esc(img)}" alt="${esc(alt)} για το ζώδιο ${esc(name)}" width="${w}" height="${h}" loading="lazy" decoding="async">
       <div class="merch-card-copy">
-        <h2>${esc(name)}</h2>
+        <h3>${esc(name)}</h3>
         <p>${esc(SLOGANS[slug])}</p>
-        ${url ? `<a class="chip" href="${esc(url)}" rel="sponsored">Δες το μπλουζάκι ${esc(name)}</a>` : ''}
+        ${url ? `<a class="chip" href="${esc(url)}" rel="sponsored">${esc(button)} ${esc(name)}</a>` : ''}
       </div>
-    </article>`).join('');
+    </article>`;
+  const shirts = products.map((p) => config.merchImages?.[p.slug]
+    ? card(p, storefrontUrl(config.merchImages[p.slug]), 'Μαύρο μπλουζάκι', p.url, 'Δες το μπλουζάκι', 1000, 1000)
+    : card(p, `../merch/${p.slug}.webp`, 'Μαύρο μπλουζάκι', p.url, 'Δες το μπλουζάκι', 660, 720)).join('');
+  const product = (id) => storefrontUrl(`https://www.sellyourmerch.gr/index.php?route=product/product&product_id=${id}`);
+  const photo = (k) => storefrontUrl(`https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_${k}-1000x1000h.jpg`);
+  const more = Object.entries(config.merchMore || {}).map(([key, c]) => `
+    <section class="stack" id="${key}" aria-label="${esc(c.title)} ανά ζώδιο">
+      <h2>${esc(c.title)}</h2>
+      <div class="merch-grid">${SIGNS.filter((s) => c.items[s.slug]).map((s) => card(s, photo(c.items[s.slug][1]), c.alt[0].toUpperCase() + c.alt.slice(1), product(c.items[s.slug][0]), c.button, 1000, 1000)).join('')}</div>
+    </section>`).join('');
+  const kinds = [['Μπλουζάκια', 'mplouzakia'], ...Object.entries(config.merchMore || {}).map(([k, c]) => [c.title, k])];
   const content = `
     ${crumbs(trail, '../')}
     <section class="night merch-hero stack">
-      <h1>Μπλουζάκια για τα 12 ζώδια</h1>
-      <p class="lede">Φόρα το ζώδιό σου. Δώδεκα σύμβολα και δώδεκα ελληνικές ατάκες σε μαύρα T-shirts.</p>
+      <h1>Μπλουζάκια, φούτερ, καπέλα και τσάντες για τα 12 ζώδια</h1>
+      <p class="lede">Φόρα το ζώδιό σου. Δώδεκα σύμβολα και δώδεκα ελληνικές ατάκες.</p>
       <p>${available ? 'Η αγορά γίνεται στο SellYourMerch.' : 'Προεπισκόπηση συλλογής. Οι αγορές θα ανοίξουν όταν τα προϊόντα δημοσιευτούν στο SellYourMerch.'}</p>
+      <div class="chips">${kinds.map(([t, id]) => `<a class="chip" href="#${id}">${esc(t)}</a>`).join('')}</div>
       ${collection ? `<p><a class="btn" href="${esc(collection)}" rel="sponsored">Συλλογή στο SellYourMerch</a></p>` : ''}
     </section>
-    <section class="merch-grid" aria-label="Σχέδια ανά ζώδιο">${cards}</section>`;
+    <section class="stack" id="mplouzakia" aria-label="Μπλουζάκια ανά ζώδιο">
+      <h2>Μπλουζάκια</h2>
+      <div class="merch-grid">${shirts}</div>
+    </section>${more}`;
   return { path, ...page({
     path,
-    title: 'Μπλουζάκια ζωδίων: 12 σχέδια με ελληνικές ατάκες',
+    title: 'Μπλουζάκια ζωδίων, φούτερ, καπέλα και τσάντες tote',
     image: `${config.siteUrl}/og/eshop.jpg`,
-    description: 'Δες 12 σχέδια για μαύρα μπλουζάκια με σύμβολα ζωδίων και ελληνικές ατάκες από το Ζώδια Σήμερα.',
+    description: 'Μπλουζάκια, φούτερ, καπέλα και τσάντες tote για τα 12 ζώδια, με το σύμβολο και μια ελληνική ατάκα για κάθε ζώδιο. Από το Ζώδια Σήμερα.',
     content,
     jsonLd: breadcrumbLd(trail),
   }) };
