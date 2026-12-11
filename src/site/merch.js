@@ -59,6 +59,7 @@ export function merchPage() {
   return { path, ...page({
     path,
     title: 'Μπλουζάκια ζωδίων: 12 σχέδια με ελληνικές ατάκες',
+    image: `${config.siteUrl}/og/eshop.jpg`,
     description: 'Δες 12 σχέδια για μαύρα μπλουζάκια με σύμβολα ζωδίων και ελληνικές ατάκες από το Ζώδια Σήμερα.',
     content,
     jsonLd: breadcrumbLd(trail),

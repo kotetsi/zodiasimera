@@ -4,6 +4,8 @@
 //   node scripts/messengers.mjs post    ανάρτηση της σημερινής ημέρας (μία φορά ανά δίκτυο, βλ. data/messengers.json)
 //   node scripts/messengers.mjs dry     τυπώνει τα κείμενα χωρίς να στείλει τίποτα
 //   node scripts/messengers.mjs check   έλεγχος σύνδεσης: όνομα καναλιού, συνδρομητές, δικαιώματα του bot
+//   node scripts/messengers.mjs announce  έκτακτη ανακοίνωση από το data/announcement.json ({id, telegram, viber, url, image})·
+//                                         στέλνεται μία φορά ανά id και δίκτυο (data/messengers.json, κλειδιά announce_<δίκτυο>)
 //
 // Ρυθμίσεις:
 //   TELEGRAM_TOKEN         token του bot από τον @BotFather (secret TELEGRAM_BOT_TOKEN)· το bot πρέπει να είναι διαχειριστής του καναλιού
@@ -125,6 +127,7 @@ async function check() {
 
 export async function main() {
   if (MODE === 'check') return check();
+  if (MODE === 'announce') return announce();
   const t = buildTexts(iso);
   if (MODE === 'dry') {
     console.log(`--- Telegram (${t.telegram.length} χαρ.)\n${t.telegram}\n\n--- Viber (${t.viber.length}/768 χαρ., εικόνα ${t.image})\n${t.viber}`);
@@ -149,3 +152,22 @@ export async function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) await main();
+
+// Έκτακτη ανακοίνωση (π.χ. νέα προϊόντα στο /eshop/). Ίδιοι κανόνες: link μόνο σε σελίδα που απαντά, μία φορά ανά id.
+async function announce() {
+  const a = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'announcement.json'), 'utf8'));
+  const live = await fetch(a.url, { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+  if (!live) throw new Error(`Η σελίδα ${a.url} δεν απαντά· δεν στάλθηκε τίποτα.`);
+  const state = JSON.parse(await fs.readFile(STATE, 'utf8').catch(() => '{}'));
+  const t = { telegram: a.telegram, viber: a.viber, url: a.url, image: a.image };
+  let failed = 0;
+  for (const [net, on, send] of [['telegram', TG_TOKEN && tgChat, sendTelegram], ['viber', VB_TOKEN, sendViber]]) {
+    const key = `announce_${net}`;
+    if (!on) { console.log(`${net}: χωρίς ρυθμίσεις, παράλειψη`); continue; }
+    if (state[key] === a.id) { console.log(`${net}: η ανακοίνωση ${a.id} έχει ήδη σταλεί`); continue; }
+    try { console.log(`${net}: ✓ ${await send(t)}`); state[key] = a.id; }
+    catch (e) { failed++; console.log(`${net}: ✗ ${e.message}`); }
+  }
+  await fs.writeFile(STATE, JSON.stringify(state, null, 2) + '\n');
+  if (failed) process.exitCode = 1;
+}
