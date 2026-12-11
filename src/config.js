@@ -25,6 +25,21 @@ export default {
   // Δημόσια σελίδα συλλογής και εγκεκριμένα προϊόντα στο SellYourMerch.
   merchStoreUrl: '',
   // Εγκρίθηκαν στις 11/12/2026 (μαύρα μπλουζάκια, 19,90€).
+  // Φωτογραφίες προϊόντος από το sellyourmerch (1000×1000) για τη σελίδα /eshop/. Κενό = η μακέτα static/merch/<slug>.webp.
+  merchImages: {
+    krios: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990625_8415-1000x1000h.jpg',
+    tavros: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990187_3979-1000x1000h.jpg',
+    didymoi: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990222_7176-1000x1000h.jpg',
+    karkinos: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990269_4781-1000x1000h.jpg',
+    leon: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990289_5889-1000x1000h.jpg',
+    parthenos: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990313_7536-1000x1000h.jpg',
+    zygos: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990359_3345-1000x1000h.jpg',
+    skorpios: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990385_1088-1000x1000h.jpg',
+    toxotis: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990422_9418-1000x1000h.jpg',
+    aigokeros: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990444_9327-1000x1000h.jpg',
+    ydrochoos: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990482_5193-1000x1000h.jpg',
+    ichthyes: 'https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_1796990503_6639-1000x1000h.jpg',
+  },
   merchProducts: {
     krios: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140650',
     tavros: 'https://www.sellyourmerch.gr/index.php?route=product/product&product_id=140651',

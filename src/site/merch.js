@@ -38,7 +38,9 @@ export function merchPage() {
   const available = collection || products.some(({ url }) => url);
   const cards = products.map(({ name, slug, url }) => `
     <article class="panel merch-card">
-      <img src="../merch/${slug}.webp" alt="Μαύρο μπλουζάκι για το ζώδιο ${esc(name)}" width="660" height="720" loading="lazy" decoding="async">
+      ${config.merchImages?.[slug]
+        ? `<img src="${esc(storefrontUrl(config.merchImages[slug]))}" alt="Μαύρο μπλουζάκι για το ζώδιο ${esc(name)}" width="1000" height="1000" loading="lazy" decoding="async">`
+        : `<img src="../merch/${slug}.webp" alt="Μαύρο μπλουζάκι για το ζώδιο ${esc(name)}" width="660" height="720" loading="lazy" decoding="async">`}
       <div class="merch-card-copy">
         <h2>${esc(name)}</h2>
         <p>${esc(SLOGANS[slug])}</p>
