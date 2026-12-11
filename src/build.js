@@ -22,7 +22,7 @@ import { birthdayPage, birthdayIndexPage, allBirthdays } from './site/birthday-p
 import { eclipseYear, eclipsePage } from './site/eclipse-pages.js';
 import { tarotPages } from './site/tarot-pages.js';
 import { quizPage } from './site/quiz-pages.js';
-import { merchPage } from './site/merch.js';
+import { merchPage, merchFacebookCatalog } from './site/merch.js';
 import { blogPages, blogFeed } from './site/blog-pages.js';
 import { setBuildDate, featuredYear } from './site/seo.js';
 import { retainedYears, retainedMonths, archivePage } from './site/archive.js';
@@ -112,6 +112,8 @@ if (config.siteUrl) {
 mkdirSync(join(OUT, 'assets'), { recursive: true });
 writeFileSync(join(OUT, 'assets/site.css'), CSS);
 writeFileSync(join(OUT, '.nojekyll'), '');
+mkdirSync(join(OUT, 'merch'), { recursive: true });
+writeFileSync(join(OUT, 'merch/facebook-catalog.csv'), merchFacebookCatalog());
 // ads.txt για το AdSense (ca-pub-123 → pub-123)
 if (config.adsenseClient) writeFileSync(join(OUT, 'ads.txt'), `google.com, ${config.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
 if (config.siteUrl) for (const [f, xml] of Object.entries({ ...feeds(sky), 'rss/blog.xml': blogFeed() })) { mkdirSync(dirname(join(OUT, f)), { recursive: true }); writeFileSync(join(OUT, f), xml); }

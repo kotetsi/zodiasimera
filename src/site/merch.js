@@ -78,3 +78,32 @@ export function merchPage() {
     jsonLd: breadcrumbLd(trail),
   }) };
 }
+
+// Κατάλογος προϊόντων για το Meta Commerce Manager (CSV, /merch/facebook-catalog.csv).
+// Ο κατάλογος «Ζώδια Σήμερα» το διαβάζει μία φορά την ημέρα. Τιμές σε EUR από το config.
+export function merchFacebookCatalog() {
+  const EL = { fire: 'της Φωτιάς', earth: 'της Γης', air: 'του Αέρα', water: 'του Νερού' };
+  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const head = ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link', 'brand', 'product_type', 'custom_label_0', 'custom_label_1'];
+  const rows = [];
+  const add = (id, kind, label, what, sign, price, link, image) => rows.push([
+    id, `${sign.name}: ${SLOGANS[sign.slug]} | ${label}`,
+    `${what} για ${sign.acc} από το Ζώδια Σήμερα. Το σύμβολο ${sign.gen}, στο χρώμα του στοιχείου ${EL[sign.element]}, και η ατάκα «${SLOGANS[sign.slug]}» Δώρο για γενέθλια από ${sign.dates.replace(' – ', ' ως ')}.`,
+    'in stock', 'new', `${price} EUR`, link, image, 'Ζώδια Σήμερα', `Ζώδια > ${label}`, kind, sign.slug,
+  ]);
+  for (const s of SIGNS) {
+    const url = config.merchProducts?.[s.slug], img = config.merchImages?.[s.slug];
+    if (url && img) add(`zs-tshirt-${s.slug}`, 'tshirt', 'Μπλουζάκι ζωδίου', 'Μαύρο μπλουζάκι', s, config.merchShirtPrice, storefrontUrl(url), storefrontUrl(img));
+  }
+  const what = { hoodie: 'Μαύρο φούτερ', cap: 'Λευκό καπέλο', bag: 'Υφασμάτινη τσάντα tote σε μπεζ' };
+  const label = { hoodie: 'Φούτερ ζωδίου', cap: 'Καπέλο ζωδίου', bag: 'Τσάντα tote ζωδίου' };
+  for (const [kind, c] of Object.entries(config.merchMore || {})) {
+    for (const s of SIGNS) {
+      const it = c.items[s.slug]; if (!it) continue;
+      add(`zs-${kind}-${s.slug}`, kind, label[kind] || c.title, what[kind] || c.title, s, c.price,
+        storefrontUrl(`https://www.sellyourmerch.gr/index.php?route=product/product&product_id=${it[0]}`),
+        storefrontUrl(`https://www.sellyourmerch.gr/image/cache/catalog/generated/mockup_${it[1]}-1000x1000h.jpg`));
+    }
+  }
+  return [head.join(','), ...rows.map((r) => r.map(q).join(','))].join('\n') + '\n';
+}
