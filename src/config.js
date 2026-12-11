@@ -23,7 +23,7 @@ export default {
   // Σελίδα προϊόντος στο sellyourmerch.gr όπου ο πελάτης ανεβάζει το PNG του χάρτη (αφίσα/μπλουζάκι). Κενό = δεν εμφανίζεται.
   merchUrl: '',
   // Δημόσια σελίδα συλλογής και εγκεκριμένα προϊόντα στο SellYourMerch.
-  merchStoreUrl: '',
+  merchStoreUrl: 'https://www.sellyourmerch.gr/zodiasimera',
   // Εγκρίθηκαν στις 11/12/2026 (μαύρα μπλουζάκια, 19,90€).
   // Φωτογραφίες προϊόντος από το sellyourmerch (1000×1000) για τη σελίδα /eshop/. Κενό = η μακέτα static/merch/<slug>.webp.
   merchImages: {
