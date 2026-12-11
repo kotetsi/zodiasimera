@@ -2,7 +2,7 @@ import config from '../config.js';
 import { SIGNS } from '../content/signs.js';
 import { breadcrumbLd, crumbs, esc, page } from './layout.js';
 
-const slogans = {
+export const SLOGANS = {
   krios: 'Πρώτα πάω. Μετά ρωτάω.',
   tavros: 'Έχω σχέδιο: δεν κουνιέμαι.',
   didymoi: 'Έχω κι άλλη εκδοχή.',
@@ -41,7 +41,7 @@ export function merchPage() {
       <img src="../merch/${slug}.webp" alt="Μακέτα μαύρου μπλουζιού για το ζώδιο ${esc(name)}" width="660" height="720" loading="lazy" decoding="async">
       <div class="merch-card-copy">
         <h2>${esc(name)}</h2>
-        <p>${esc(slogans[slug])}</p>
+        <p>${esc(SLOGANS[slug])}</p>
         ${url ? `<a class="chip" href="${esc(url)}" rel="sponsored">Δες το μπλουζάκι ${esc(name)}</a>` : ''}
       </div>
     </article>`).join('');
