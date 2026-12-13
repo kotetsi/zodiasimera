@@ -50,6 +50,8 @@ const pages = [
   P.aboutPage(),
   P.privacyPage(),
   P.termsPage(),
+  P.orderPage(bundle(join(ROOT, 'src'), 'order-ui.js', "__m['order-ui'].startOrderPage();")),
+  P.orderThanksPage(),
   P.contactPage(),
   P.searchPage(),
   P.guideNatalPage(),

@@ -18,6 +18,8 @@ export default {
     address: 'Ξανθίππου 7, 155 61 Χολαργός, Αττική',
     email: 'info@zodiasimera.com',
   },
+  // Προσωπικό ωροσκόπιο PDF: το Stripe Payment Link (https://buy.stripe.com/...). Κενό = η φόρμα λέει «ανοίγει σύντομα».
+  horoscopeCheckoutUrl: '',
   // Προϊόντα/affiliate ανά ζώδιο: { krios: [{ title, url, note }] , ... }. Κενό = δεν εμφανίζεται ενότητα.
   products: {},
   // Σελίδα προϊόντος στο sellyourmerch.gr όπου ο πελάτης ανεβάζει το PNG του χάρτη (αφίσα/μπλουζάκι). Κενό = δεν εμφανίζεται.

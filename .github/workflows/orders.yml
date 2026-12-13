@@ -1,0 +1,49 @@
+# Παράδοση του προσωπικού ωροσκοπίου: κάθε 5 λεπτά ελέγχει τις πληρωμές της Stripe,
+# φτιάχνει τα PDF και τα στέλνει με email. Δεν αποθηκεύει τίποτα στο repo και στα logs
+# γράφει μόνο ids συνεδριών, ποτέ στοιχεία πελατών.
+name: Orders (personal horoscope)
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orders
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+      STRIPE_PAYMENT_LINK: ${{ secrets.STRIPE_PAYMENT_LINK }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      SMTP_FROM: ${{ secrets.SMTP_FROM }}
+      REPLY_TO: info@zodiasimera.com
+      NOTIFY_EMAIL: info@zodiasimera.com
+    steps:
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -n "$STRIPE_SECRET_KEY" ] && [ -n "$SMTP_PASS" ]; then echo "ready=1" >> "$GITHUB_OUTPUT"; else echo "Not configured yet"; fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == '1'
+        with:
+          sparse-checkout: oroskopio
+      - uses: actions/setup-python@v5
+        if: steps.cfg.outputs.ready == '1'
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: oroskopio/requirements.txt
+      - if: steps.cfg.outputs.ready == '1'
+        run: pip install -r oroskopio/requirements.txt
+      - if: steps.cfg.outputs.ready == '1'
+        run: python oroskopio/fulfill.py

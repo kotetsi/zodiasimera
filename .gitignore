@@ -4,3 +4,4 @@ node_modules/
 *.mp4
 zodia-simera-*.json
 zodia-2027-*.json
+__pycache__/
