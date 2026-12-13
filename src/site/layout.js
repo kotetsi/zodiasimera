@@ -347,6 +347,8 @@ footer.site { border-top: 1px solid var(--line); padding-block: 20px 36px; font-
 .blog-list { gap: 16px; }
 .blog-card h2 { font-size: var(--step-2); }
 .blog-card h2 a { text-decoration: none; }
+.dream-card { grid-template-columns: minmax(0, 1fr); }
+.dream-card[hidden], .dream-cat[hidden] { display: none; }
 `;
 
 // Από τον Οκτώβριο προβάλλεται η επόμενη χρονιά
@@ -371,6 +373,7 @@ const navigation = () => [
   ['evdomadiaia/index.html', 'Εβδομαδιαίες προβλέψεις'],
   ['miniaia/index.html', 'Μηνιαίες προβλέψεις'],
   ['ti-zodio-eimai/index.html', 'Τι ζώδιο είμαι;'],
+  ['oneirokritis/index.html', 'Ονειροκρίτης'],
 ];
 
 // Κανάλια του site (config.social)
@@ -523,7 +526,7 @@ gtag('js',new Date());gtag('config','${esc(config.gaId)}');</script><script asyn
     ['Εργαλεία', [18, 4, 5]],
     ['Σχέσεις', [8, 13]],
     ['Σελήνη και πλανήτες', [9, 10, 11, 12]],
-    ['Περισσότερα', [6, 7, 14, 15]],
+    ['Περισσότερα', [6, 7, 14, 19, 15]],
   ];
   const nav = link(items[0]) + groups.map(([label, indices]) => {
     const active = indices.some(i => items[i][0] === path);
