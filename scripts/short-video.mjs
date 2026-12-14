@@ -95,7 +95,8 @@ rows.forEach(({ s, h, luck }) => {
 <div><div class="big" style="font-size:124px;white-space:nowrap">${esc(s.name)}</div><div class="dates" style="margin-top:16px">${esc(s.dates)}</div></div></div>
 <div class="luck">Τύχη ημέρας <span class="hl">${luck.percent}%</span></div>
 <div class="rate"><span>Έρωτας</span>${dots(h.ratings.love)}<span>Δουλειά</span>${dots(h.ratings.work)}<span>Διάθεση</span>${dots(h.ratings.mood)}</div>
-<div class="adv" style="font-size:${text.length > 170 ? 48 : 54}px">${esc(text)}</div></div>`) });
+<div class="adv" style="font-size:${text.length > 170 ? 48 : 54}px">${esc(text)}</div>
+<div class="p" style="font-size:42px;font-weight:700;color:#ffd166">Ολόκληρη η πρόβλεψη: link στο πρώτο σχόλιο 👇</div></div>`) });
 });
 { // Αποκάλυψη του πιο τυχερού ζωδίου
   const [c, soft] = EL[best.s.element];
@@ -108,8 +109,10 @@ rows.forEach(({ s, h, luck }) => {
 frames.push({ dur: 3.5, html: doc(`<div class="wrap" style="gap:56px"><div class="kick">Πριν φύγεις</div>
 <div class="q" style="font-size:96px">Ο τυχερός σου <span class="hl">αριθμός</span> και το τυχερό σου <span class="hl">χρώμα</span> για σήμερα;</div>
 <div style="display:flex;gap:40px">${['?', '?'].map((x, k) => `<div class="sym" style="width:230px;height:230px;font-family:D;font-size:150px;background:${k ? '#ffd16622' : '#ffffff14'};border-color:#ffd166;color:#ffd166">${x}</div>`).join('')}</div>
-<div class="p" style="font-size:62px;font-weight:700">Είναι στο <span class="hl">zodiasimera.com</span></div>
+<div class="p" style="font-size:62px;font-weight:700">Το link είναι <span class="hl">στο πρώτο σχόλιο</span> 👇</div>
 <div class="p" style="font-size:46px">Πάτα το ζώδιό σου ✨</div></div>`) });
+// Νίκος (14/12/2026): τα καρέ στέλνουν στο πρώτο σχόλιο, όπου η καθημερινή εργασία «Ζώδια Σήμερα: σχόλιο με link…»
+// βάζει το link με UTM (utm_medium=reel). Τα σχόλια με link έφεραν ~34 επισκέψεις/ημέρα από 10/12.
 // Ερώτηση για σχόλια (διάδραση): προσωπική, απαντιέται με μία λέξη, αριθμό ή emoji, και αλλάζει κάθε μέρα.
 // Ο Νίκος (2/12/2026): το Reel «Ζώδια 2027» με ερώτηση προς τον αναγνώστη έφερε 163 likes και πολλές απαντήσεις.
 // [ερώτηση στο καρέ (HTML), ίδια ερώτηση σε απλό κείμενο για λεζάντες]
@@ -125,7 +128,7 @@ const QUESTIONS = [
 const dayNum = Math.round((Date.UTC(...iso.split('-').map((v, k) => (k === 1 ? v - 1 : +v))) - Date.UTC(2026, 0, 1)) / 864e5);
 const [qHtml, question] = QUESTIONS[((dayNum % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
 // Τελευταίο καρέ: η ερώτηση μεγάλη, με τα 12 σύμβολα όπως στο πρώτο καρέ, για να δένει η επανάληψη
-frames.push({ dur: 5, html: doc(`<div class="wrap" style="gap:44px"><div class="q" style="font-size:88px">${qHtml}</div>${symGrid()}<div class="p" style="font-size:58px;font-weight:700">Γράψ' το <span class="hl">στα σχόλια</span> 👇</div><div class="p" style="font-size:44px">Τυχερός αριθμός και χρώμα: <b class="hl">zodiasimera.com</b></div></div>`) });
+frames.push({ dur: 5, html: doc(`<div class="wrap" style="gap:44px"><div class="q" style="font-size:88px">${qHtml}</div>${symGrid()}<div class="p" style="font-size:58px;font-weight:700">Γράψ' το <span class="hl">στα σχόλια</span> 👇</div><div class="p" style="font-size:44px">Τυχερός αριθμός και χρώμα: <b class="hl">link στο πρώτο σχόλιο</b></div></div>`) });
 
 // Καρέ με Chrome
 const { chromium } = loadPlaywright();
