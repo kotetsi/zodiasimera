@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Ζώδια Σήμερα",
+  "short_name": "Ζώδια Σήμερα",
+  "description": "Η πρόβλεψη του ζωδίου σου κάθε μέρα",
+  "lang": "el",
+  "dir": "ltr",
+  "start_url": "/?utm_source=pwa&utm_medium=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#241763",
+  "theme_color": "#241763",
+  "icons": [
+    { "src": "/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

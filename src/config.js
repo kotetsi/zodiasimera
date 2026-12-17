@@ -12,6 +12,8 @@ export default {
   adsenseClient: '',
   // Google Analytics 4 measurement ID, π.χ. 'G-XXXXXXX'. Κενό = χωρίς analytics.
   gaId: 'G-NMC44TGESS',
+  // Εφαρμογή κινητού: OneSignal App ID (δημόσιο, όχι κλειδί). Κενό = χωρίς ειδοποιήσεις. Βλ. docs/app.md
+  onesignalAppId: '91c34195-b933-4b28-a872-badc8b1e2655',
   // Υπεύθυνος του site (πολιτική απορρήτου, όροι, επικοινωνία)
   company: {
     name: 'SPORT FANATICS ΜΟΝΟΠΡΟΣΩΠΗ Ι.Κ.Ε.',

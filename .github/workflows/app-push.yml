@@ -1,0 +1,31 @@
+# Πρωινή ειδοποίηση της εφαρμογής κινητού (scripts/app-push.mjs, docs/app.md). Η ώρα 08:30 τηρείται από το OneSignal
+# (send_after), όχι από το GitHub, που συχνά καθυστερεί. Οι τρεις εκτελέσεις δεν στέλνουν ποτέ διπλό.
+name: Ειδοποιήσεις εφαρμογής
+on:
+  schedule:
+    - cron: '23 16 * * *' # απόγευμα: η επόμενη μέρα
+    - cron: '41 20 * * *' # βράδυ: εφεδρεία
+    - cron: '17 4 * * *'  # πρωί: ό,τι λείπει για σήμερα
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry = μόνο εμφάνιση κειμένων · send = προγραμματισμός"
+        default: dry
+        type: choice
+        options: [dry, send]
+permissions:
+  contents: read
+concurrency:
+  group: app-push
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+        run: node scripts/app-push.mjs ${{ inputs.mode || 'send' }}

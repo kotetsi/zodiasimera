@@ -507,6 +507,10 @@ export function page({ path, title, titleExact = false, description, content, js
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}">`,
     config.siteUrl ? `<link rel="icon" href="${config.siteUrl}/favicon.svg" type="image/svg+xml">` : '',
+    // Εφαρμογή κινητού (docs/app.md). Στο άνοιγμα από το εικονίδιο πηγαίνει κατευθείαν στο ζώδιο του χρήστη
+    '<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="/app/apple-180.png"><meta name="apple-mobile-web-app-title" content="Ζώδια Σήμερα"><meta name="theme-color" content="#241763">',
+    path === 'index.html' ? `<script>if(/[?&]utm_source=pwa/.test(location.search)&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)){try{var z=localStorage.getItem('zs-sign');if(/^(${SIGNS.map((x) => x.slug).join('|')})$/.test(z))location.replace('/zodia/'+z+'/'+location.search)}catch(e){}}</script>` : '',
+    `<script defer src="/assets/app.js" data-os="${esc(config.onesignalAppId || '')}"></script>`,
     config.siteUrl ? `<link rel="alternate" type="application/rss+xml" title="${esc(config.siteName)}" href="${config.siteUrl}/rss/zodia.xml">` : '',
     config.gscVerification ? `<meta name="google-site-verification" content="${esc(config.gscVerification)}">` : '',
     `<link rel="preload" href="${root}assets/fonts/commissioner.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${root}assets/fonts/comfortaa.woff2" as="font" type="font/woff2" crossorigin>`,
