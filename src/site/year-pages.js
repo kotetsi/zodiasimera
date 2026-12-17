@@ -44,7 +44,7 @@ export function yearForecast(ys, i) {
   for (const e of ys.eclipses) if ([0, 6, 9, 3].includes(houseOf(i, e.sign))) addCare(monthOf(e.date), `έκλειψη ${e.type === 'solar' ? 'Ηλίου' : 'Σελήνης'} ${HOUSE_AREA[houseOf(i, e.sign)]}`);
   // Καλύτεροι μήνες: οι 3 με την υψηλότερη βαθμολογία (ισοπαλία → νωρίτερος μήνας), με ελάχιστο 2
   const best = (arr) => arr.map((v, m) => [v, m]).filter(([v]) => v >= 2).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 3).map(([, m]) => m).sort((a, b) => a - b);
-  return { best: { love: best(score.love), work: best(score.work) }, care: [...care.entries()].sort((a, b) => a[0] - b[0]) };
+  return { best: { love: best(score.love), work: best(score.work) }, care: [...care.entries()].sort((a, b) => a[0] - b[0]), score };
 }
 
 export function yearSections(ys, i) {
