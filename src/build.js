@@ -10,7 +10,8 @@ import * as P from './site/pages.js';
 import config from './config.js';
 import { bundle } from './site/bundle.js';
 import { yearSky } from './forecast.js';
-import { yearIndexPage, yearSignPage } from './site/year-pages.js';
+import { yearIndexPage, yearSignPage, setToolYear } from './site/year-pages.js';
+import { yearToolPage } from './site/year-tool.js';
 import { feeds } from './site/feeds.js';
 import { chinesePages } from './site/chinese-pages.js';
 import { numerologyPages } from './site/numerology-pages.js';
@@ -67,7 +68,8 @@ if (PROFILES) pages.push(...P.profilePages(PROFILES));
 const [curY, curM] = iso.split('-').map(Number);
 const years = retainedYears(iso, curM >= 10 ? curY + 1 : curY);
 const eventYears = retainedYears(iso, curY + 1);
-for (const y of years) { const ys = yearSky(y); pages.push(yearIndexPage(ys), ...SIGNS.map((_, i) => yearSignPage(ys, i))); }
+setToolYear(years[years.length - 1]);
+for (const y of years) { const ys = yearSky(y); pages.push(yearIndexPage(ys), ...(y === years[years.length - 1] ? [yearToolPage(ys)] : []), ...SIGNS.map((_, i) => yearSignPage(ys, i))); }
 for (const ps of [periodSky(weekOf(iso)), periodSky(monthOf(iso))]) pages.push(periodIndexPage(ps), ...SIGNS.map((_, i) => periodSignPage(ps, i)));
 pages.push(...chinesePages(), ...numerologyPages(curY));
 for (const y of eventYears) pages.push(mercuryPage(y, mercuryYear(y), sky.noon));

@@ -16,6 +16,9 @@ const span = (a, b) => (Y0 && a <= Y0 ? `έως ${day(b)}` : Y1 && b >= Y1 ? `α
 const list = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} και ${xs[xs.length - 1]}`);
 const cap = (x) => x[0].toUpperCase() + x.slice(1);
 const monthOf = (d) => +fmtDate(d, { month: 'numeric' }) - 1;
+// Έτος για το οποίο υπάρχει το εργαλείο «Ο μήνας σου» (ορίζεται από το build)
+let TOOL_YEAR = null;
+export const setToolYear = (y) => { TOOL_YEAR = y; };
 export const yearPath = (year, s) => (s ? `zodia-${year}/${s.slug}/index.html` : `zodia-${year}/index.html`);
 
 // Διαστήματα που ένα σώμα περνά από συγκεκριμένους οίκους του ζωδίου
@@ -140,6 +143,7 @@ export function yearSignPage(ys, i) {
     <div class="panel stack"><h3>${Y.BEST.work}</h3><div class="chips">${mNames(fc.best.work)}</div></div>
     <div class="panel stack"><h3>${Y.BEST.care}</h3>${careHtml ? `<ul class="plain">${careHtml}</ul>` : '<p class="muted">Καμία περίοδος δεν ξεχωρίζει ιδιαίτερα.</p>'}</div>
   </div>
+  ${ys.year === TOOL_YEAR ? `<p><a class="btn-ghost" href="${root}zodia-${ys.year}/o-minas-sou/index.html?z=${s.slug}#apotelesma">✨ Η λέξη σου, η θέση σου στην κατάταξη και ο μήνας σου το ${ys.year}</a></p>` : ''}
 </section>
 <section class="stack-lg"><h2>Η μεγάλη εικόνα του ${ys.year}</h2><div class="readings">${big.join('')}</div><div class="reading">${P(outer)}</div></section>
 ${adSlot()}
@@ -185,6 +189,7 @@ export function yearIndexPage(ys) {
   const content = `
 <section class="stack"><p class="eyebrow">Ετήσιες προβλέψεις</p><h1>Ζώδια ${ys.year}</h1>
 <p class="lede">Τι φέρνει το ${ys.year} σε κάθε ζώδιο, από τις πραγματικές κινήσεις των πλανητών: ο Δίας ${jup}, ο Κρόνος ${sat}, ${ys.eclipses.length} εκλείψεις και ${ys.retro.mercury.length} περίοδοι ανάδρομου Ερμή.</p></section>
+${ys.year === TOOL_YEAR ? `<p><a class="btn" href="${root}zodia-${ys.year}/o-minas-sou/index.html">✨ Βάλε τα γενέθλιά σου: ο μήνας σου το ${ys.year}</a></p>` : ''}
 <section class="stack-lg"><h2>Διάλεξε το ζώδιό σου</h2><div class="signs">${cards}</div></section>
 ${adSlot()}
 <section class="split">

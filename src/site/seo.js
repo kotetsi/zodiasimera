@@ -51,7 +51,7 @@ export function metadata(path, title, description) {
       title = title.split(':')[0] + ': Χαρακτήρας και σχέσεις';
       description = `${title}. Διάβασε για την αστρολογική προσέγγιση στον έρωτα, τις ανάγκες στη σχέση και τη συμβατότητα.`;
     }
-  } else if ((match = /^zodia-(\d{4})\//.exec(path))) {
+  } else if ((match = /^zodia-(\d{4})\/(?!o-minas-sou\/)/.exec(path))) {
     title = sign ? `${sign.name} ${match[1]}: Ετήσιες προβλέψεις` : `Ζώδια ${match[1]}: Ετήσιες προβλέψεις για τα 12 ζώδια`;
     description = `${sign ? sign.name : 'Ζώδια'} ${match[1]}: αστρολογικές προβλέψεις για έρωτα και δουλειά. Δες τους μήνες της χρονιάς, τις εκλείψεις και τους ανάδρομους.`;
   } else if ((match = /^anadromos-ermis-(\d{4})\//.exec(path))) {
