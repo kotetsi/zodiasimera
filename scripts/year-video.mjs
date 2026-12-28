@@ -18,6 +18,8 @@ import { yearForecast } from '../src/site/year-pages.js';
 import { yearToolData } from '../src/site/year-tool.js';
 // TOOL=1: το κλείσιμο στέλνει στο εργαλείο «Ο μήνας σου» (zodia-ΕΤΟΣ/o-minas-sou/) αντί για «όλη η πρόβλεψη»
 const TOOL = process.env.TOOL === '1';
+// HIDE=1: το βίντεο δεν δείχνει όλο το αποτέλεσμα (π.χ. τα 3 πρώτα, το Νο 1, τα μισά ζώδια) — η απάντηση είναι στο site
+const HIDE = process.env.HIDE === '1';
 import { fmtDate } from '../src/horoscope.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -235,6 +237,7 @@ if (mode === 'short') {
   const closing = (qHtml, url, share) => ({ dur: 5.5, html: doc(`<div class="q" style="font-size:84px">${qHtml}</div><div class="p" style="font-size:56px;font-weight:700">Γράψ' το <span class="hl">στα σχόλια</span> 👇</div><div class="p" style="font-size:46px;font-weight:700">${TOOL ? 'Βάλε τα γενέθλιά σου και δες <span class="hl">τον δικό σου μήνα</span>: link στο πρώτο σχόλιο' : 'Όλη η πρόβλεψη: <span class="hl">link στο πρώτο σχόλιο</span>'}</div>${share ? `<div class="muted">${share}</div>` : ''}`, TOOL ? TOOL_URL : url) });
   const TOOL_URL = `zodiasimera.com/zodia-${year}/o-minas-sou/`;
   const hookSign = (d, title) => ({ dur: 3, html: doc(`<div class="kick">${esc(d.s.name)} ${year}</div>${sym(d.s)}<div class="q" style="font-size:96px">${title}</div><div class="muted">${esc(d.s.dates)} · δες ως το τέλος ✨</div>`, d.url) });
+  const hidden = (qHtml, sub, url) => ({ dur: 4, html: doc(`<div class="q" style="font-size:92px">${qHtml}</div><div class="p" style="font-size:60px;font-weight:700">Η απάντηση: <span class="hl">link στο πρώτο σχόλιο</span> 👇</div>${sub ? `<div class="muted">${sub}</div>` : ''}`, url) });
   const hookAll = (title, sub) => ({ dur: 3.5, html: doc(`<div class="kick">Ζώδια ${year}</div><div class="q" style="font-size:92px">${title}</div>${grid()}<div class="muted">${sub}</div>`, ALL_URL) });
   const metaOut = (file, m, frames) => [join(outDir, file), m, frames];
   const jobs = [];
@@ -275,26 +278,31 @@ if (mode === 'short') {
   } else if (a3 === 'rank') {
     const r = ranked(total);
     const row = (i, k) => { const s = SIGNS[i]; return `<div class="row" style="gap:36px"><div class="big" style="font-size:110px;width:120px">${k}</div>${sym(s, 'sm')}<div class="h">${esc(s.name)}</div></div>`; };
-    const frames = [hookAll(`Ποιο ζώδιο είναι <span class="hl">το πιο τυχερό το ${year};</span>`, 'Βρες το δικό σου · το Νο 1 στο τέλος ✨')];
+    const frames = [hookAll(`Ποιο ζώδιο είναι <span class="hl">το πιο τυχερό το ${year};</span>`, (HIDE ? 'Βρες το δικό σου ✨' : 'Βρες το δικό σου · το Νο 1 στο τέλος ✨'))];
     for (const grp of [[11, 10, 9], [8, 7, 6], [5, 4, 3]]) frames.push({ dur: 4, html: doc(grp.map((k) => row(r[k], k + 1)).join(''), ALL_URL) });
+    if (HIDE) frames.push(hidden(`Ποια είναι <span class="hl">τα 3 πιο τυχερά</span> ζώδια του ${year};`, 'Είναι το δικό σου ανάμεσά τους; 👀', ALL_URL));
+    else {
     for (const k of [2, 1]) frames.push({ dur: 3, html: doc(`<div class="kick">Νο ${k + 1}</div>${sym(SIGNS[r[k]])}<div class="big">${esc(SIGNS[r[k]].name)}</div>`, ALL_URL) });
     frames.push({ dur: 4, html: doc(`<div class="kick">Το πιο τυχερό ζώδιο του ${year}</div>${sym(SIGNS[r[0]])}<div class="big hl">${esc(SIGNS[r[0]].name)}</div><div class="p">${esc(all[r[0]].jup.text)}</div>`, ALL_URL) });
+    }
     frames.push(closing(`Συμφωνείς με <span class="hl">τη θέση</span> του ζωδίου σου;`, ALL_URL, 'Στείλ\' το στην παρέα να δείτε ποιος βγήκε πρώτος 👀'));
     jobs.push(metaOut(`zodia-${year}-katataxi.mp4`, { title: `Τα 12 ζώδια από το λιγότερο στο πιο τυχερό το ${year} ✨ #shorts`, question: `Συμφωνείς με τη θέση του ζωδίου σου; Γράψε ζώδιο και θέση 👇`, url: `https://${ALL_URL}`, order: r.map((i) => SIGNS[i].name), tags: TAGS }, frames));
   } else if (a3 === 'top-love' || a3 === 'top-money') {
     const love = a3 === 'top-love', key = (i) => sum(all[i].fc.score[love ? 'love' : 'work']) + (love ? (jupHouse(i) === 4 || jupHouse(i) === 6 ? 3 : 0) : ([1, 7, 9].includes(jupHouse(i)) ? 3 : 0));
     const r = ranked(key);
     const what = love ? 'τον καλύτερο έρωτα' : 'τα περισσότερα χρήματα';
-    const frames = [hookAll(`Τα 3 ζώδια με <span class="hl">${what}</span> το ${year}`, 'Το Νο 1 στο τέλος ✨')];
-    for (const k of [2, 1, 0]) {
+    const frames = [hookAll(`Τα 3 ζώδια με <span class="hl">${what}</span> το ${year}`, (HIDE ? 'Δες ως το τέλος ✨' : 'Το Νο 1 στο τέλος ✨'))];
+    for (const k of (HIDE ? [2, 1] : [2, 1, 0])) {
       const d = all[r[k]], ms = love ? d.fc.best.love : d.fc.best.work;
       frames.push({ dur: k ? 4.5 : 5, html: doc(`<div class="kick">Νο ${k + 1}</div><div class="row">${sym(d.s, 'sm')}<div class="big"${k ? '' : ' style="color:#ffd166"'}>${esc(d.s.name)}</div></div><div class="muted">Καλύτεροι μήνες</div>${chips(ms)}`, ALL_URL) });
     }
+    if (HIDE) frames.push(hidden(`Και το <span class="hl">Νο 1</span>;`, `Το ζώδιο με ${what} το ${year}`, ALL_URL));
     frames.push(closing(`Είναι <span class="hl">το ζώδιό σου</span> μέσα;`, ALL_URL, `Στείλ' το σε όποιον ${love ? 'ψάχνει έρωτα' : 'θέλει αύξηση'} 😉`));
     jobs.push(metaOut(`zodia-${year}-top3-${love ? 'erotas' : 'xrimata'}.mp4`, { title: `Τα 3 ζώδια με ${what} το ${year} ${love ? '❤️' : '💰'} #shorts`, question: `Είναι το ζώδιό σου μέσα; Γράψ' το στα σχόλια 👇`, url: `https://${ALL_URL}`, order: r.slice(0, 3).map((i) => SIGNS[i].name), tags: TAGS }, frames));
   } else if (a3 === 'word') {
     const frames = [hookAll(`Το ${year} σου <span class="hl">με μία λέξη</span>`, 'Βρες το ζώδιό σου ✨')];
-    for (let g = 0; g < 12; g += 3) frames.push({ dur: 4.5, html: doc(SIGNS.slice(g, g + 3).map((s, k) => `<div class="row" style="gap:40px">${sym(s, 'sm')}<div><div class="muted">${esc(s.name)}</div><div class="h hl" style="font-size:84px">${WORD[jupHouse(g + k)]}</div></div></div>`).join(''), ALL_URL) });
+    for (let g = 0; g < (HIDE ? 6 : 12); g += 3) frames.push({ dur: 4.5, html: doc(SIGNS.slice(g, g + 3).map((s, k) => `<div class="row" style="gap:40px">${sym(s, 'sm')}<div><div class="muted">${esc(s.name)}</div><div class="h hl" style="font-size:84px">${WORD[jupHouse(g + k)]}</div></div></div>`).join(''), ALL_URL) });
+    if (HIDE) frames.push(hidden(`Ζυγός, Σκορπιός, Τοξότης, Αιγόκερως, Υδροχόος, Ιχθύες: <span class="hl">η δική σας λέξη;</span>`, 'Βάλε τα γενέθλιά σου και δες τη ✨', TOOL ? TOOL_URL : ALL_URL));
     frames.push(closing(`Σου <span class="hl">ταιριάζει</span> η λέξη σου;`, ALL_URL, 'Καλή χρονιά! Στείλ\' το στους δικούς σου 🥂'));
     jobs.push(metaOut(`zodia-${year}-mia-lexi.mp4`, { title: `Το ${year} σου με μία λέξη ✨ Ζώδια ${year} #shorts`, question: `Σου ταιριάζει η λέξη σου; Γράψε ζώδιο και τη δική σου λέξη για το ${year} 👇`, url: `https://${ALL_URL}`, words: Object.fromEntries(SIGNS.map((s, i) => [s.name, WORD[jupHouse(i)]])), tags: TAGS }, frames));
   } else if (a3 === 'months') {
@@ -302,7 +310,8 @@ if (mode === 'short') {
     const td = yearToolData(ys);
     const MN = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'];
     const frames = [hookAll(`Ο μήνας <span class="hl">του ζωδίου σου</span> το ${year}`, 'Βρες το ζώδιό σου ✨')];
-    for (let g = 0; g < 12; g += 3) frames.push({ dur: 4.5, html: doc(SIGNS.slice(g, g + 3).map((s, k) => `<div class="row" style="gap:40px">${sym(s, 'sm')}<div><div class="muted">${esc(s.name)}</div><div class="h hl" style="font-size:84px">${MN[td[g + k].mine]}</div></div></div>`).join(''), TOOL_URL) });
+    for (let g = 0; g < (HIDE ? 6 : 12); g += 3) frames.push({ dur: 4.5, html: doc(SIGNS.slice(g, g + 3).map((s, k) => `<div class="row" style="gap:40px">${sym(s, 'sm')}<div><div class="muted">${esc(s.name)}</div><div class="h hl" style="font-size:84px">${MN[td[g + k].mine]}</div></div></div>`).join(''), TOOL_URL) });
+    if (HIDE) frames.push(hidden(`Ζυγός, Σκορπιός, Τοξότης, Αιγόκερως, Υδροχόος, Ιχθύες: <span class="hl">ο δικός σας μήνας;</span>`, 'Βάλε τα γενέθλιά σου και δες τον ✨', TOOL_URL));
     frames.push(closing(`Πέτυχε <span class="hl">ο μήνας σου;</span>`, TOOL_URL, 'Στείλ\' το σε όποιον περιμένει καλύτερη χρονιά 🥂'));
     jobs.push(metaOut(`zodia-${year}-minas.mp4`, { title: `Ο μήνας του ζωδίου σου το ${year} ✨ #shorts`, question: `Πέτυχε ο μήνας σου; Γράψε ζώδιο και μήνα 👇`, url: `https://${TOOL_URL}`, months: Object.fromEntries(td.map((d) => [d.name, MN[d.mine]])), tags: TAGS }, frames));
   } else if (a3 === 'eclipses') {

@@ -5,6 +5,7 @@ import * as Y from '../content/year-texts.js';
 import { houseOf } from '../forecast.js';
 import { fmtDate } from '../horoscope.js';
 import { page, esc, glyph, adSlot, articleLd, ogImage } from './layout.js';
+import { yearRankingsHtml } from './year-tool.js';
 
 const MONTHS = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'];
 const day = (d) => fmtDate(d, { day: 'numeric', month: 'long' });
@@ -135,7 +136,7 @@ export function yearSignPage(ys, i) {
   const rx = ys.retro.mercury.map((r) => `<li><strong>${day(r.from)} – ${day(r.to)}</strong> · ${esc(MERCURY_RX_HOUSE[houseOf(i, r.signFrom)])}</li>`).join('');
   const careHtml = fc.care.map(([m, why]) => `<li><strong>${MONTHS[m]}</strong>: ${esc(list(why))}</li>`).join('');
   const content = `
-<section class="hero-sign el-${s.element}">${glyph(s.symbol)}<h1>${s.name} ${ys.year}</h1><p class="muted">Ετήσια πρόβλεψη · ${s.dates}</p></section>
+<section class="hero-sign el-${s.element}">${glyph(s.symbol)}<h1>${s.name} ${ys.year}</h1><p class="muted">Ετήσια πρόβλεψη · ${s.dates}</p>${ys.year === TOOL_YEAR ? `<p><a class="btn" href="${root}zodia-${ys.year}/o-minas-sou/index.html?z=${s.slug}#apotelesma">✨ Ο μήνας σου, η λέξη σου και η θέση σου στην κατάταξη του ${ys.year}</a></p>` : ''}</section>
 <section class="stack-lg">
   <p class="lede">Τι φέρνει το ${ys.year} ${s.inSign}: η πρόβλεψη βασίζεται στις πραγματικές κινήσεις των πλανητών μέσα στη χρονιά, μετρημένες από το ζώδιό σου (ηλιακοί οίκοι).</p>
   <div class="trio">
@@ -189,7 +190,7 @@ export function yearIndexPage(ys) {
   const content = `
 <section class="stack"><p class="eyebrow">Ετήσιες προβλέψεις</p><h1>Ζώδια ${ys.year}</h1>
 <p class="lede">Τι φέρνει το ${ys.year} σε κάθε ζώδιο, από τις πραγματικές κινήσεις των πλανητών: ο Δίας ${jup}, ο Κρόνος ${sat}, ${ys.eclipses.length} εκλείψεις και ${ys.retro.mercury.length} περίοδοι ανάδρομου Ερμή.</p></section>
-${ys.year === TOOL_YEAR ? `<p><a class="btn" href="${root}zodia-${ys.year}/o-minas-sou/index.html">✨ Βάλε τα γενέθλιά σου: ο μήνας σου το ${ys.year}</a></p>` : ''}
+${ys.year === TOOL_YEAR ? yearRankingsHtml(ys, root) : ''}
 <section class="stack-lg"><h2>Διάλεξε το ζώδιό σου</h2><div class="signs">${cards}</div></section>
 ${adSlot()}
 <section class="split">

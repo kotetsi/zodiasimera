@@ -39,6 +39,31 @@ export function yearToolData(ys) {
   });
 }
 
+// Κατάταξη χρονιάς και top 3 έρωτα/χρημάτων (ίδιοι υπολογισμοί με τα βίντεο της κατάταξης)
+export function yearRankings(ys) {
+  const clip = (s) => ({ ...s, a: s.from < ys.from ? ys.from : s.from, b: s.to > ys.to ? ys.to : s.to });
+  const jupMain = ys.spans.jupiter.map(clip).reduce((x, s) => ((s.b - s.a) > (x.b - x.a) ? s : x));
+  const fcs = SIGNS.map((_, i) => yearForecast(ys, i));
+  const jh = (i) => houseOf(i, jupMain.sign);
+  const ranked = (key) => SIGNS.map((_, i) => i).sort((a, b) => key(b) - key(a) || a - b);
+  const rank = ranked((i) => sum(fcs[i].score.love) + sum(fcs[i].score.work) + JUP_BONUS[jh(i)] - 1.5 * fcs[i].care.length);
+  const love = ranked((i) => sum(fcs[i].score.love) + (jh(i) === 4 || jh(i) === 6 ? 3 : 0)).slice(0, 3);
+  const money = ranked((i) => sum(fcs[i].score.work) + ([1, 7, 9].includes(jh(i)) ? 3 : 0)).slice(0, 3);
+  return { rank, love, money, fcs };
+}
+
+export function yearRankingsHtml(ys, root) {
+  const { rank, love, money, fcs } = yearRankings(ys);
+  const link = (i) => `<a href="${root}${yearPath(ys.year, SIGNS[i])}">${glyph(SIGNS[i].symbol)} ${SIGNS[i].name}</a>`;
+  const top = (arr, key) => `<ol class="plain stack">${arr.map((i, k) => `<li><strong>Νο ${k + 1}</strong> · ${link(i)} <span class="muted">(${fcs[i].best[key].map((m) => MONTHS[m]).join(', ') || '—'})</span></li>`).join('')}</ol>`;
+  return `<section class="stack-lg" id="katataxi"><h2>Η κατάταξη του ${ys.year}: από το πιο τυχερό ζώδιο στο λιγότερο</h2>
+<ol class="plain stack">${rank.map((i, k) => `<li><strong>${k + 1}.</strong> ${link(i)}${k === 0 ? ' 🏆' : ''}</li>`).join('')}</ol>
+<div class="split"><div class="panel stack" id="erotas"><h3>❤️ Τα 3 ζώδια με τον καλύτερο έρωτα το ${ys.year}</h3>${top(love, 'love')}</div>
+<div class="panel stack" id="xrimata"><h3>💰 Τα 3 ζώδια με τα περισσότερα χρήματα το ${ys.year}</h3>${top(money, 'work')}</div></div>
+<p><a class="btn" href="${root}${yearToolPath(ys.year)}">✨ Βάλε τα γενέθλιά σου: η λέξη σου και ο μήνας σου το ${ys.year}</a></p>
+<p class="muted" style="font-size:.85rem">Η κατάταξη βγαίνει από τους μήνες που ξεχωρίζουν για έρωτα και δουλειά, τη θέση του Δία μέσα στη χρονιά και τους μήνες που θέλουν προσοχή, μετρημένα από το ηλιακό ζώδιο.</p></section>`;
+}
+
 export function yearToolPage(ys) {
   const year = ys.year;
   const path = yearToolPath(year);
