@@ -77,7 +77,8 @@ function moonSvg({ kicker, title, line1, line2 }) {
 }
 
 const jobs = [['zodia-simera', defaultSvg()], ...SIGNS.map((s) => [s.slug, signSvg(s)]),
-  ['panselinos-dekemvriou-2026', moonSvg({ kicker: 'ΠΕΜΠΤΗ 24 ΔΕΚΕΜΒΡΙΟΥ 2026', title: ['Υπερπανσέληνος', 'των Χριστουγέννων'], line1: 'Η πιο κοντινή Πανσέληνος της χρονιάς', line2: '03:28 ώρα Ελλάδας · Σελήνη στον Καρκίνο' })]];
+  ['panselinos-dekemvriou-2026', moonSvg({ kicker: 'ΠΕΜΠΤΗ 24 ΔΕΚΕΜΒΡΙΟΥ 2026', title: ['Υπερπανσέληνος', 'των Χριστουγέννων'], line1: 'Η πιο κοντινή Πανσέληνος της χρονιάς', line2: '03:28 ώρα Ελλάδας · Σελήνη στον Καρκίνο' })],
+  ['panselinos-ianouariou-2027', moonSvg({ kicker: 'ΠΑΡΑΣΚΕΥΗ 22 ΙΑΝΟΥΑΡΙΟΥ 2027', title: ['Υπερπανσέληνος', 'στον Λέοντα'], line1: 'Η πιο κοντινή Πανσέληνος του 2027', line2: '14:17 ώρα Ελλάδας · 357.634 km' })]];
 for (const [name, svg] of jobs) {
   const svgFile = join(TMP, `${name}.svg`);
   writeFileSync(svgFile, svg);
